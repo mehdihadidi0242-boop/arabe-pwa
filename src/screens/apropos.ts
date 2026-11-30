@@ -24,7 +24,8 @@ import {
   type Apercu,
 } from '../data/sauvegarde';
 import { dateLongue, depuisISO } from '../domain/dates';
-import { messageSansVoix } from '../domain/voix';
+import { clipsDesLecons } from '../domain/clips-audio';
+import { clipsManquants } from '../ui/lecture';
 import { nomVoix, surVoixChangees, voixDuSysteme } from '../ui/synthese';
 import { afficherBandeau } from '../ui/bandeau';
 import { el, remplacer } from '../ui/dom';
@@ -54,6 +55,21 @@ const SOURCES: Source[] = [
     role: 'Police des titres.',
     licence: 'SIL Open Font License 1.1',
     lien: 'https://github.com/productiontype/Newsreader',
+  },
+  // L'attribution n'est pas une politesse : CC BY 4.0 l'exige, et c'est la
+  // raison pour laquelle cette voix a ete retenue plutot que l'autre voix
+  // arabe de Piper, dont le jeu d'entrainement ne declare aucune licence.
+  {
+    nom: 'ClArTTS (MBZUAI)',
+    role: 'Corpus d’arabe classique dont est tirée la voix qui lit les phrases.',
+    licence: 'CC BY 4.0',
+    lien: 'https://huggingface.co/datasets/MBZUAI/ClArTTS',
+  },
+  {
+    nom: 'Piper',
+    role: 'Synthétiseur qui a produit les enregistrements, à la construction.',
+    licence: 'MIT',
+    lien: 'https://github.com/rhasspy/piper',
   },
 ];
 
@@ -400,12 +416,17 @@ async function dessinerHorsLigne(hote: HTMLElement): Promise<void> {
 }
 
 /**
- * Quelle voix prononce l'arabe.
- * Utile pour diagnostiquer depuis un telephone : si l'ecoute sonne faux, la
- * premiere chose a savoir est quelle voix le systeme a fournie.
+ * Comment l'arabe est prononce.
+ *
+ * La carte a change de sujet. Elle rendait compte des voix du systeme, parce
+ * que l'application s'en servait ; elle rend maintenant compte du **pack de
+ * clips** livre avec elle. Le diagnostic des voix reste, replie, mais il ne
+ * concerne plus que ce que le pack ne couvre pas.
  */
 function dessinerVoix(hote: HTMLElement): void {
   const dessiner = () => {
+    const attendus = clipsDesLecons().length;
+    const manquants = clipsManquants();
     const nom = nomVoix();
     const toutes = voixDuSysteme();
     const arabes = toutes.filter((v) => v.langue.toLowerCase().startsWith('ar'));
@@ -417,50 +438,62 @@ function dessinerVoix(hote: HTMLElement): void {
         { class: 'recap__ligne' },
         el('h2', { class: 'bloc__titre', text: 'Voix de lecture' }),
         el('span', {
-          class: `pastille ${nom ? 'pastille--fait' : 'pastille--en-cours'}`,
-          text: nom ? 'Active' : 'Aucune',
+          class: `pastille ${manquants === 0 ? 'pastille--fait' : 'pastille--en-cours'}`,
+          text: manquants === 0 ? 'Enregistrements' : 'Incomplet',
         }),
       ),
       el('p', {
         class: 'note',
-        text: nom
-          ? `L’arabe est prononcé par « ${nom} », fournie par le système.`
-          : messageSansVoix(),
+        text:
+          `Les ${attendus} phrases du programme sont lues par des enregistrements ` +
+          'livrés avec l’application. Rien à installer, et ça marche hors connexion.',
       }),
 
-      // Ce que le telephone expose vraiment. C'est ce decompte qui departage
-      // un probleme de reglages d'un defaut de l'application : aucune voix
-      // arabe ici veut dire que le probleme est du cote du telephone.
+      manquants > 0
+        ? el('p', {
+            class: 'note',
+            text:
+              `${manquants} enregistrement(s) n’ont pas pu être chargés. ` +
+              'Vérifie le mode hors connexion ci-dessus, puis accepte la mise à jour.',
+          })
+        : null,
+
+      // Les voix du systeme ne servent plus que de secours, pour la darija et
+      // les textes importes. Le detail reste accessible : c'est lui qui a
+      // permis de comprendre qu'un telephone pouvait exposer quatre-vingt-sept
+      // voix sans une seule en arabe.
       el(
         'details',
         { class: 'diagnostic' },
-        el('summary', {
-          text: `Voix vues par l’application : ${toutes.length}, dont ${arabes.length} en arabe`,
+        el('summary', { text: 'Voix du système (secours)' }),
+        el('p', {
+          class: 'note',
+          text:
+            'Utilisées seulement pour un texte absent du programme — une phrase ' +
+            'du carnet de darija, par exemple. Elles ne savent de toute façon pas ' +
+            'dire la darija : la phrase serait lue avec l’accent de l’arabe standard.',
         }),
-        toutes.length === 0
-          ? el('p', { class: 'note', text: 'Le système n’en expose aucune.' })
-          : el(
+        el('p', {
+          class: 'note',
+          text: nom
+            ? `Voix de secours : « ${nom} ».`
+            : `Aucune voix arabe de secours. ${toutes.length} voix vues en tout.`,
+        }),
+        toutes.length > 0
+          ? el(
               'div',
               { class: 'diagnostic__bloc' },
-              // Les codes de langue plutot que les 87 voix : c'est ce qu'on
-              // cherche, et une liste illisible ne se lit pas.
               el('p', { class: 'note', text: 'Langues disponibles :' }),
               el('p', {
                 class: 'diagnostic__langues',
                 text: [...new Set(toutes.map((v) => v.langue))].sort().join('  ·  '),
               }),
-            ),
+            )
+          : null,
         arabes.length === 0 && toutes.length > 0
           ? el('p', { class: 'note', text: pisteSansArabe(toutes.length) })
           : null,
       ),
-
-      el('p', {
-        class: 'note',
-        text:
-          'La synthèse lit l’arabe standard. Elle ne sait pas dire la darija : ' +
-          'une phrase du carnet serait lue avec l’accent de l’arabe standard.',
-      }),
     );
   };
 
@@ -471,15 +504,17 @@ function dessinerVoix(hote: HTMLElement): void {
 /**
  * Piste a suivre quand le systeme expose des voix mais aucune en arabe.
  *
- * Les deux causes ne se soignent pas de la meme facon, et le nombre de voix
- * les departage. Le moteur maison de Samsung n'en expose qu'une poignee :
- * il faut alors basculer sur celui de Google. Au-dela, le moteur de Google
- * est deja en place et c'est la donnee vocale arabe qui manque — or Chrome
- * releve la liste du moteur au demarrage de son processus, si bien qu'une
- * voix tout juste installee reste invisible jusqu'a un arret force.
+ * Ne concerne plus que la voix de secours, depuis que les lecons sont lues
+ * par des enregistrements. Le conseil reste utile pour la darija, et surtout
+ * il documente un diagnostic qui a demande deux jours : les deux causes ne se
+ * soignent pas de la meme facon, et le nombre de voix les departage. Le
+ * moteur maison de Samsung n'en expose qu'une poignee ; au-dela, celui de
+ * Google est deja en place et c'est la donnee vocale arabe qui manque — or
+ * Chrome releve la liste du moteur au demarrage de son processus, si bien
+ * qu'une voix tout juste installee reste invisible jusqu'a un arret force.
  *
- * Constate pour de vrai : 87 voix, aucune en arabe, et le conseil de
- * basculer sur Google ne pouvait que faire perdre du temps.
+ * Constate pour de vrai : quatre-vingt-sept voix, aucune en arabe, et le
+ * conseil de basculer sur Google ne pouvait que faire perdre du temps.
  */
 const VOIX_MOTEUR_RICHE = 20;
 

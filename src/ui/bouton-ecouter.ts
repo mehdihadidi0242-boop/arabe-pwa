@@ -6,19 +6,18 @@
  * une oreille qui debute. C'est precisement ce que la lecon 5 demande de
  * distinguer.
  *
- * Quand aucune voix arabe n'est installee, les boutons ne sont pas affiches :
- * un bouton qui ne fait rien use plus la confiance qu'une explication.
+ * Les boutons sont **toujours affiches et toujours actifs**. Ils l'etaient
+ * autrefois sous condition, selon qu'une voix arabe soit installee ou non, et
+ * c'etait une erreur a deux titres : la fonction devenait introuvable sur les
+ * appareils qui en avaient le plus besoin, et l'etat « muet » dependait d'une
+ * liste de voix que le systeme livre quand il veut. Les phrases des lecons
+ * sont desormais des fichiers livres avec l'application : il n'y a plus rien
+ * a detecter.
  */
 
-import { messageSansVoix } from '../domain/voix';
 import { VITESSES } from '../domain/voix';
 import { el, icone } from './dom';
-import {
-  prononcer,
-  surVoixChangees,
-  voixArabeDisponible,
-  voixEnCoursDeChargement,
-} from './synthese';
+import { arreterLecture, prononcer } from './lecture';
 
 const HAUT_PARLEUR = [
   'M4 9.5h3.5l4.5-3.5v12l-4.5-3.5H4z',
@@ -38,7 +37,7 @@ export interface OptionsEcoute {
 
 export interface BoutonsEcoute {
   element: HTMLElement;
-  /** Se desabonne de la liste des voix. */
+  /** Coupe la lecture en cours. A appeler avant de remplacer le bloc. */
   detacher: () => void;
 }
 
@@ -46,102 +45,65 @@ export function boutonsEcouter(options: OptionsEcoute): BoutonsEcoute {
   const racine = el('div', { class: 'ecoute' });
   const avecLent = options.avecLent ?? true;
 
-  function lire(vitesse: number): void {
-    if (!prononcer(options.texte, { vitesse })) {
-      options.dire?.(messageSansVoix());
-    }
-  }
+  const lire = (vitesse: number): void => {
+    prononcer(options.texte, { vitesse, surErreur: options.dire });
+  };
 
-  function dessiner(): void {
-    racine.replaceChildren();
+  racine.appendChild(
+    el(
+      'button',
+      {
+        type: 'button',
+        class: 'ecoute__bouton',
+        'aria-label': 'Écouter la phrase',
+        onClick: () => lire(VITESSES.normale),
+      },
+      icone(HAUT_PARLEUR, 20),
+      el('span', { text: 'Écouter' }),
+    ),
+  );
 
-    if (voixEnCoursDeChargement()) {
-      racine.appendChild(el('span', { class: 'note', text: 'Recherche d’une voix…' }));
-      return;
-    }
-
-    const muet = !voixArabeDisponible();
-
+  if (avecLent) {
     racine.appendChild(
       el(
         'button',
         {
           type: 'button',
-          class: `ecoute__bouton ${muet ? 'ecoute__bouton--muet' : ''}`,
-          'aria-label': muet ? 'Écouter — aucune voix arabe installée' : 'Écouter la phrase',
-          onClick: () => lire(VITESSES.normale),
+          class: 'ecoute__bouton ecoute__bouton--lent',
+          'aria-label': 'Écouter lentement',
+          onClick: () => lire(VITESSES.lente),
         },
-        icone(HAUT_PARLEUR, 20),
-        el('span', { text: 'Écouter' }),
+        icone(HAUT_PARLEUR_LENT, 20),
+        el('span', { text: 'Lentement' }),
       ),
     );
-
-    if (muet) {
-      racine.appendChild(
-        el('p', { class: 'note ecoute__absente', text: messageSansVoix() }),
-      );
-      return;
-    }
-
-    if (avecLent) {
-      racine.appendChild(
-        el(
-          'button',
-          {
-            type: 'button',
-            class: 'ecoute__bouton ecoute__bouton--lent',
-            'aria-label': 'Écouter lentement',
-            onClick: () => lire(VITESSES.lente),
-          },
-          icone(HAUT_PARLEUR_LENT, 20),
-          el('span', { text: 'Lentement' }),
-        ),
-      );
-    }
   }
 
-  // La liste des voix arrive en differe : on redessine quand elle change.
-  const desabonner = surVoixChangees(dessiner, racine);
-  dessiner();
-
-  return { element: racine, detacher: desabonner };
+  // Couper le son en quittant : sans cela, passer a la phrase suivante
+  // laisserait la precedente se terminer par-dessus.
+  return { element: racine, detacher: arreterLecture };
 }
 
 /**
  * Petit bouton d'ecoute, a poser a cote de n'importe quel texte arabe.
  *
- * Il est affiche meme quand aucune voix n'est installee, et explique alors
- * pourquoi il ne peut rien dire. Le masquer, comme je le faisais d'abord,
- * laissait croire que l'application ne sait pas lire : on ne cherche pas une
- * fonction dont on ignore l'existence.
+ * On apprend souvent une prononciation en entendant d'abord, puis en lisant.
+ * Ce bouton est donc present partout ou s'affiche de l'arabe, et notamment
+ * dans les exercices : c'est la qu'on en a besoin, pas seulement dans la
+ * lecon.
  */
 export function petitBoutonEcouter(
   texte: string,
   dire?: (message: string) => void,
 ): HTMLElement {
-  const bouton = el(
+  return el(
     'button',
     {
       type: 'button',
       class: 'ecoute__petit',
       'aria-label': 'Écouter',
-      onClick: () => {
-        if (!prononcer(texte)) dire?.(messageSansVoix());
-      },
+      onClick: () => prononcer(texte, { surErreur: dire }),
     },
     icone(HAUT_PARLEUR, 16),
   );
-
-  const majEtat = () => {
-    const muet = !voixArabeDisponible();
-    bouton.classList.toggle('ecoute__petit--muet', muet);
-    bouton.setAttribute('aria-label', muet ? 'Écouter — aucune voix arabe installée' : 'Écouter');
-  };
-
-  // La liste des voix arrive en differe, parfois longtemps apres : l'etat se
-  // met a jour tout seul. L'abonnement est lie au bouton et s'efface avec lui.
-  surVoixChangees(majEtat, bouton);
-  majEtat();
-
-  return bouton;
 }

@@ -57,6 +57,60 @@ jobs:
       - name: Verifier le typage et les tests
         run: npm run verifier
 
+      # Le pack de voix est genere ici, et pas sur la machine de
+      # developpement : l'application ne se sert plus de la synthese du
+      # telephone, qui n'exposait aucune voix arabe sur un Samsung Galaxy
+      # S20 FE malgre quatre-vingt-sept voix installees.
+      - name: Installer Python pour le synthetiseur
+        uses: actions/setup-python@v5
+        with:
+          # Pas 3.12 : piper-phonemize ne publie pas de roue pour cette
+          # version, et pip tenterait alors une compilation qui echoue.
+          python-version: '3.11'
+
+      - name: Installer ffmpeg
+        # Sert a encoder les clips en AAC. Il n'est pas garanti present sur
+        # l'image du runner, donc on l'installe explicitement.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - name: Installer piper
+        run: pip install 'piper-tts==1.2.0'
+
+      - name: Mettre en cache le modele de voix
+        id: cache-modele
+        uses: actions/cache@v4
+        with:
+          path: .voix-modele
+          key: voix-clartts-medium-v1
+
+      - name: Telecharger le modele de voix
+        if: steps.cache-modele.outputs.cache-hit != 'true'
+        # Voix « clartts » : entrainee sur le corpus Classical Arabic TTS de
+        # MBZUAI, publie en CC BY 4.0. L'autre voix arabe de Piper
+        # (« kareem ») a ete ecartee : son jeu d'entrainement ne declare
+        # aucune licence. L'attribution figure dans l'ecran « À propos ».
+        env:
+          RACINE: https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/clartts/medium
+        run: |
+          mkdir -p .voix-modele
+          curl -fsSL --retry 3 -o .voix-modele/voix.onnx "$RACINE/ar_JO-clartts-medium.onnx"
+          curl -fsSL --retry 3 -o .voix-modele/voix.onnx.json "$RACINE/ar_JO-clartts-medium.onnx.json"
+
+      - name: Mettre en cache les clips deja generes
+        uses: actions/cache@v4
+        with:
+          path: public/audio
+          # La cle depend des textes et du generateur : un texte corrige
+          # regenere son clip, et une retouche de style ne regenere rien.
+          key: >-
+            voix-clips-${{ hashFiles('src/data/lecons/**',
+            'src/domain/clips-audio.ts', 'scripts/generer-voix.ts') }}
+
+      - name: Generer le pack de voix
+        run: npx tsx scripts/generer-voix.ts --modele .voix-modele/voix.onnx
+
       - name: Construire
         # Construit dist/ puis genere le service worker a partir des fichiers
         # reellement produits.

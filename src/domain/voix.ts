@@ -61,12 +61,3 @@ export function choisirVoix(voix: readonly VoixSysteme[]): VoixSysteme | null {
 
   return [...arabes].sort((a, b) => classer(b) - classer(a))[0] ?? null;
 }
-
-/** Message explicatif quand aucune voix arabe n'est installee. */
-export function messageSansVoix(): string {
-  return (
-    "Aucune voix arabe n'est installée sur cet appareil. " +
-    'Sur Android et iPhone elles sont fournies d’origine ; sur un ordinateur, ' +
-    'ajoute l’arabe dans les réglages de langue du système.'
-  );
-}

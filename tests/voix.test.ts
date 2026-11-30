@@ -12,7 +12,6 @@ import {
   choisirVoix,
   estArabe,
   LANGUE_ARABE,
-  messageSansVoix,
   VITESSES,
   type VoixSysteme,
 } from '../src/domain/voix';
@@ -89,13 +88,5 @@ describe('vitesses de lecture', () => {
 
   it('ne descend pas sous le seuil ou les moteurs hachent le son', () => {
     expect(VITESSES.lente).toBeGreaterThanOrEqual(0.6);
-  });
-});
-
-describe('message d’absence de voix', () => {
-  it('dit quoi faire plutot que de constater l’echec', () => {
-    const message = messageSansVoix();
-    expect(message).toContain('Android');
-    expect(message).toContain('réglages de langue');
   });
 });

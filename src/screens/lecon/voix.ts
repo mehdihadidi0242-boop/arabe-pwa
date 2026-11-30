@@ -14,7 +14,7 @@ import type { Exemple } from '../../data/lecons/types';
 import type { SujetClip } from '../../data/clips';
 import { blocEnregistrement, type BlocEnregistrement } from '../../ui/bloc-enregistrement';
 import { boutonsEcouter, type BoutonsEcoute } from '../../ui/bouton-ecouter';
-import { arreterLecture } from '../../ui/synthese';
+import { arreterLecture } from '../../ui/lecture';
 import { el, remplacer } from '../../ui/dom';
 import { messageVide } from '../darija/commun';
 import type { ContexteLecon } from './commun';

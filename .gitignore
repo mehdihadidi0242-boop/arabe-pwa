@@ -5,3 +5,8 @@ dist/
 
 # Sauvegardes exportees depuis l'application
 arabe-sauvegarde-*.json
+
+# Pack de voix : genere par scripts/generer-voix.ts au deploiement, jamais
+# ecrit a la main. Le committer alourdirait le depot de 1,4 Mo de binaire
+# pour un contenu entierement derive des lecons.
+public/audio/

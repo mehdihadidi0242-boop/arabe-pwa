@@ -142,20 +142,27 @@ porte un bouton d'écoute, avec une version **ralentie** — au débit normal, l
 voyelles brèves finales, celles qui portent les cas, sont presque inaudibles
 pour une oreille qui débute.
 
-La voix vient du **système**, pas de l'application : rien n'est téléchargé,
-rien n'est envoyé.
+Les phrases du programme sont lues par des **enregistrements livrés avec
+l'application** — 118 clips, environ 1,2 Mo, précachés comme le reste. Rien à
+installer, rien à régler, et ça marche hors connexion dès la première
+ouverture. Les boutons d'écoute sont donc toujours actifs.
 
-| Appareil | Voix arabe |
-|---|---|
-| Android, iPhone | fournie d'origine, fonctionne hors connexion |
-| Windows, Linux installés en français | **absente** — à ajouter dans les réglages de langue du système |
+Ce choix vient d'un échec concret. L'application utilisait d'abord la synthèse
+vocale du téléphone. Sur un Samsung Galaxy S20 FE, le système exposait
+**quatre-vingt-sept voix et aucune en arabe**, et aucun réglage n'y a rien
+changé. Une application qui ne sait pas prononcer sur l'appareil de la personne
+qui l'utilise ne sert à rien — et sur un ordinateur installé en français, le
+problème est le même.
 
-Quand aucune voix arabe n'est installée, les boutons ne s'affichent pas : un
-bouton qui ne fait rien use plus la confiance qu'une explication. L'écran
-« À propos » indique quelle voix est utilisée.
+Les enregistrements sont produits **à la construction**, jamais sur ton
+appareil : voir « Générer le pack de voix » plus bas. La voix vient du corpus
+**ClArTTS** de MBZUAI, publié en CC BY 4.0 et attribué dans l'écran
+« À propos ».
 
-La synthèse lit l'**arabe standard**. Elle ne sait pas dire la darija : une
-phrase du carnet serait lue avec l'accent de l'arabe standard, donc faux.
+La synthèse du système reste utilisée **en secours**, pour un texte absent du
+programme — une phrase du carnet de darija, par exemple. Elle ne sait de toute
+façon pas dire la darija : la phrase serait lue avec l'accent de l'arabe
+standard, donc faux.
 
 **Parler.** Tu peux t'enregistrer et te réécouter. L'application ne note pas
 ta prononciation — voir plus bas pourquoi.
@@ -209,9 +216,36 @@ npm test             # tests seuls
 npm run build        # construit dist/ et génère le service worker
 npm run preview      # sert le build construit
 npm run icones       # régénère les icônes (nécessite Python + Pillow)
+npm run voix -- --liste   # dit quels clips audio manquent, sans rien générer
 ```
 
-TypeScript strict, Vite, **aucune dépendance à l'exécution**. 321 tests.
+TypeScript strict, Vite, **aucune dépendance à l'exécution**. 407 tests.
+
+### Générer le pack de voix
+
+Les clips sont générés **dans GitHub Actions**, à chaque publication, et ne
+sont pas dans le dépôt : ils sont entièrement dérivés des leçons, et
+1,2 Mo de binaire dans l'historique ne se justifie pas. Le workflow installe
+`piper`, télécharge le modèle de voix, et ne régénère que les clips dont le
+texte a changé — la clé de cache porte sur les leçons et sur le générateur.
+
+Pour le faire tourner à la main, il faut `piper` et `ffmpeg` sur le PATH :
+
+```bash
+pip install 'piper-tts==1.2.0'
+curl -fsSLO https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/clartts/medium/ar_JO-clartts-medium.onnx
+curl -fsSLO https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/clartts/medium/ar_JO-clartts-medium.onnx.json
+npx tsx scripts/generer-voix.ts --modele ar_JO-clartts-medium.onnx
+```
+
+Le nom de chaque clip dérive de son texte, pas de son rang : ajouter une leçon
+ne renomme pas les clips des autres, et ne fait donc pas retélécharger tout le
+pack aux téléphones. Le calcul est dans `src/domain/clips-audio.ts`, **partagé
+par le générateur et l'application** — s'ils le faisaient chacun de leur côté,
+une divergence d'un caractère donnerait des boutons muets sans aucune erreur.
+
+Sans pack généré, `npm run dev` n'a pas d'audio : les boutons se replient sur
+la synthèse du système, et l'écran « À propos » signale le pack incomplet.
 
 Le service worker ne tourne qu'en production : en développement, il servirait
 d'anciens fichiers depuis son cache et masquerait tes modifications.

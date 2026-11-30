@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "verifier": "tsc --noEmit && vitest run",
-    "icones": "python scripts/generer-icones.py"
+    "icones": "python scripts/generer-icones.py",
+    "voix": "tsx scripts/generer-voix.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.5",
