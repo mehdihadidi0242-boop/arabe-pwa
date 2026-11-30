@@ -25,7 +25,7 @@ import {
 } from '../data/sauvegarde';
 import { dateLongue, depuisISO } from '../domain/dates';
 import { messageSansVoix } from '../domain/voix';
-import { nomVoix, surVoixChangees } from '../ui/synthese';
+import { nomVoix, surVoixChangees, voixDuSysteme } from '../ui/synthese';
 import { afficherBandeau } from '../ui/bandeau';
 import { el, remplacer } from '../ui/dom';
 
@@ -79,6 +79,7 @@ export function ecranAPropos(): Ecran {
           voix,
           carteConfidentialite(),
           carteSources(),
+          carteVersion(),
         ),
       );
 
@@ -406,15 +407,60 @@ async function dessinerHorsLigne(hote: HTMLElement): Promise<void> {
 function dessinerVoix(hote: HTMLElement): void {
   const dessiner = () => {
     const nom = nomVoix();
+    const toutes = voixDuSysteme();
+    const arabes = toutes.filter((v) => v.langue.toLowerCase().startsWith('ar'));
+
     remplacer(
       hote,
-      el('h2', { class: 'bloc__titre', text: 'Voix de lecture' }),
+      el(
+        'div',
+        { class: 'recap__ligne' },
+        el('h2', { class: 'bloc__titre', text: 'Voix de lecture' }),
+        el('span', {
+          class: `pastille ${nom ? 'pastille--fait' : 'pastille--en-cours'}`,
+          text: nom ? 'Active' : 'Aucune',
+        }),
+      ),
       el('p', {
         class: 'note',
         text: nom
           ? `L’arabe est prononcé par « ${nom} », fournie par le système.`
           : messageSansVoix(),
       }),
+
+      // Liste brute de ce que le telephone expose. C'est elle qui departage
+      // un probleme de reglages du telephone d'un defaut de l'application :
+      // aucune voix arabe ici veut dire que le moteur de synthese choisi
+      // n'en fournit pas — sur Samsung, c'est le cas du moteur maison.
+      el(
+        'details',
+        { class: 'diagnostic' },
+        el('summary', {
+          text: `Voix vues par l’application : ${toutes.length}, dont ${arabes.length} en arabe`,
+        }),
+        toutes.length === 0
+          ? el('p', { class: 'note', text: 'Le système n’en expose aucune.' })
+          : el(
+              'ul',
+              { class: 'diagnostic__liste' },
+              ...toutes.map((v) =>
+                el('li', {
+                  class: v.langue.toLowerCase().startsWith('ar') ? 'diagnostic__arabe' : '',
+                  text: `${v.nom} — ${v.langue}${v.locale ? '' : ' (réseau)'}`,
+                }),
+              ),
+            ),
+        arabes.length === 0
+          ? el('p', {
+              class: 'note',
+              text:
+                'Aucune voix arabe dans cette liste : le moteur de synthèse choisi dans ' +
+                'les réglages du téléphone n’en fournit pas. Sur Samsung, bascule le ' +
+                'moteur sur « Services vocaux de Google ».',
+            })
+          : null,
+      ),
+
       el('p', {
         class: 'note',
         text:
@@ -424,8 +470,30 @@ function dessinerVoix(hote: HTMLElement): void {
     );
   };
 
-  surVoixChangees(dessiner);
+  surVoixChangees(dessiner, hote);
   dessiner();
+}
+
+/**
+ * Version construite.
+ *
+ * Une application installee sert ses fichiers depuis son cache et ne se met a
+ * jour que lorsqu'on l'accepte : sans ce reperage, impossible de distinguer
+ * un defaut reel d'une version simplement ancienne.
+ */
+function carteVersion(): HTMLElement {
+  return el(
+    'div',
+    { class: 'carte' },
+    el('h2', { class: 'bloc__titre', text: 'Version' }),
+    el('p', { class: 'note diagnostic__version', text: __VERSION_CONSTRUITE__ }),
+    el('p', {
+      class: 'note',
+      text:
+        'À communiquer en cas de problème : elle dit quelle version tourne vraiment ' +
+        'sur cet appareil, qui n’est pas forcément la dernière publiée.',
+    }),
+  );
 }
 
 function carteConfidentialite(): HTMLElement {

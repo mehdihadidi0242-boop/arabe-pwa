@@ -122,6 +122,23 @@ export function nomVoix(): string | null {
 }
 
 /**
+ * Toutes les voix que le systeme expose, pour le diagnostic.
+ *
+ * C'est la seule facon de departager deux pannes qui se ressemblent : une
+ * voix arabe absente de cette liste signale un probleme du cote du telephone
+ * — le plus souvent un moteur de synthese qui n'est pas celui de Google.
+ * Une voix arabe presente dans la liste alors que l'application la dit
+ * absente designerait au contraire un defaut de mon code.
+ */
+export function voixDuSysteme(): { nom: string; langue: string; locale: boolean }[] {
+  if (!disponible()) return [];
+  voixArabeDisponible(); // force une relecture si rien n'a encore ete trouve
+  return speechSynthesis
+    .getVoices()
+    .map((v) => ({ nom: v.name, langue: v.lang, locale: v.localService }));
+}
+
+/**
  * S'abonne aux changements de la liste des voix.
  * `element` lie l'abonnement a la duree de vie d'un noeud : il est oublie des
  * que ce noeud quitte le document.
