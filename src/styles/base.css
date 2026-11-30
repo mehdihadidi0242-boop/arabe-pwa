@@ -1225,6 +1225,27 @@ button {
   margin: 0;
 }
 
+/* Reserves sur un defaut connu. Visibles sans etre alarmantes : on veut
+   qu'elles soient lues une fois, pas qu'elles crient a chaque phrase. */
+.apropos__reserve {
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 0 var(--r-10) var(--r-10) 0;
+  background: var(--accent-soft);
+  color: var(--ink-2);
+  text-align: start;
+}
+
+/* Dans les ecrans d'entrainement, la reserve est presque toujours la : une
+   ligne discrete, et non un encadre, pour qu'elle reste lisible sans occuper
+   la place de la phrase a prononcer. */
+.voix__reserve {
+  margin-top: var(--space-2);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
 /* Replis de diagnostic : utiles quand ça ne marche pas, discrets sinon. */
 .diagnostic {
   padding: var(--space-2) 0;

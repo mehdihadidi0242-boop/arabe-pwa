@@ -14,6 +14,7 @@ import type { Exemple } from '../../data/lecons/types';
 import type { SujetClip } from '../../data/clips';
 import { blocEnregistrement, type BlocEnregistrement } from '../../ui/bloc-enregistrement';
 import { boutonsEcouter, type BoutonsEcoute } from '../../ui/bouton-ecouter';
+import { AVERTISSEMENT_FINALE_COURT, finaleMalPrononcee } from '../../domain/clips-audio';
 import { arreterLecture } from '../../ui/lecture';
 import { el, remplacer } from '../../ui/dom';
 import { messageVide } from '../darija/commun';
@@ -130,6 +131,12 @@ export async function vueVoix(racine: HTMLElement, ctx: ContexteLecon): Promise<
           text: ligne.exemple.ar,
         }),
         ecoute.element,
+        // L'avertissement n'apparait que sur les phrases reellement
+        // concernees : c'est ici qu'on imite ce qu'on entend, et une mise en
+        // garde affichee partout serait du bruit qu'on cesse de lire.
+        finaleMalPrononcee(ligne.exemple.ar)
+          ? el('p', { class: 'note voix__reserve', text: AVERTISSEMENT_FINALE_COURT })
+          : null,
         revelee
           ? el(
               'div',

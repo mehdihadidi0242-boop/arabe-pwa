@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { LECONS } from '../src/data/lecons';
 import {
+  AVERTISSEMENT_FINALE,
   cheminClip,
   clipsDesLecons,
   contientArabe,
   empreinte,
   EXTENSION_CLIP,
+  finaleMalPrononcee,
   nomClip,
   normaliserPourClip,
 } from '../src/domain/clips-audio';
@@ -154,5 +156,38 @@ describe('clipsDesLecons', () => {
     expect(seule.length).toBeGreaterThan(0);
     expect(seule.length).toBeLessThan(clips.length);
     for (const clip of seule) expect(clip.lecon).toBe(premiere.id);
+  });
+});
+
+describe('finaleMalPrononcee', () => {
+  it('reconnait le nominatif indefini, que la voix rend mal', () => {
+    expect(finaleMalPrononcee('كَبِيرٌ')).toBe(true);
+    expect(finaleMalPrononcee('الْمَدْرَسَةُ كَبِيرَةٌ')).toBe(true);
+  });
+
+  it('laisse tranquilles les finales que la voix rend juste', () => {
+    // Mesurees au spectre : le tanwin kasra et la damma simple sortent bien.
+    expect(finaleMalPrononcee('مِنْ كِتَابٍ')).toBe(false);
+    expect(finaleMalPrononcee('فِي الْبَيْتِ')).toBe(false);
+    expect(finaleMalPrononcee('الْبِنْتُ الصَّغِيرَةُ')).toBe(false);
+  });
+
+  it('ne se laisse pas tromper par un espace final', () => {
+    expect(finaleMalPrononcee('كَبِيرٌ  ')).toBe(true);
+  });
+
+  it('ne concerne qu’une part du pack, pas la totalite', () => {
+    // Si c'etait tout le pack, avertir phrase par phrase n'aurait pas de sens
+    // et il faudrait le dire une fois pour toutes.
+    const clips = clipsDesLecons();
+    const concernes = clips.filter((c) => finaleMalPrononcee(c.texte)).length;
+    expect(concernes).toBeGreaterThan(0);
+    expect(concernes).toBeLessThan(clips.length / 2);
+  });
+});
+
+describe('AVERTISSEMENT_FINALE', () => {
+  it('dit a quoi se fier, pas seulement ce qui ne marche pas', () => {
+    expect(AVERTISSEMENT_FINALE).toContain('translittération');
   });
 });

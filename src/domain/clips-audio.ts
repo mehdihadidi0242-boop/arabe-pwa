@@ -104,6 +104,47 @@ export function contientArabe(texte: string): boolean {
   return /[؀-ۿ]/u.test(texte);
 }
 
+/** Tanwin damma, la finale du nominatif indefini. */
+const TANWIN_DAMMA = 'ٌ';
+
+/**
+ * Vrai si la voix connue se trompe sur la finale de ce texte.
+ *
+ * Defaut mesure sur la voix livree : le tanwin damma est rendu comme un
+ * tanwin kasra — « kabiratin » la ou il faut « kabiratun ». Verifie au
+ * spectre sur trois clips, dont les finales mesurent 2000 a 2700 Hz au second
+ * formant quand un /u/ arrondi doit tomber sous 1100.
+ *
+ * Ce n'est pas corrigeable par le texte : Piper ne voit que des phonemes, et
+ * eSpeak lui livre deja la bonne suite — les orthographes alternatives
+ * produisent exactement la meme entree. Il faudrait changer de voix.
+ *
+ * En attendant, mieux vaut le dire a l'endroit precis ou ca s'entend que de
+ * laisser quelqu'un s'entrainer sur une finale fausse. Avertir partout serait
+ * du bruit : trente clips sur cent dix-huit sont concernes, et ce sont ceux
+ * des lecons 1 et 2.
+ */
+export function finaleMalPrononcee(texte: string): boolean {
+  return normaliserPourClip(texte).endsWith(TANWIN_DAMMA);
+}
+
+/** Explication complete, pour l'ecran « À propos ». */
+export const AVERTISSEMENT_FINALE =
+  'La voix se trompe sur la finale : elle dit « -in » là où le nominatif ' +
+  'indéfini demande « -un ». Fie-toi à la translittération écrite, pas à ' +
+  'ce que tu entends, pour la dernière voyelle.';
+
+/**
+ * Version courte, pour les ecrans ou l'on s'entraine.
+ *
+ * Dans « À voix haute », huit phrases sur dix sont concernees : les attributs
+ * sont au nominatif indefini, c'est le sujet des deux premieres lecons. Un
+ * pave encadre y serait donc permanent, et un avertissement permanent cesse
+ * d'etre lu. Une ligne suffit, l'explication vit dans « À propos ».
+ */
+export const AVERTISSEMENT_FINALE_COURT =
+  'Finale : la voix dit « -in », lis « -un ». Fie-toi à l’écrit.';
+
 /**
  * Tous les textes a prononcer, sans doublon, dans un ordre stable.
  *

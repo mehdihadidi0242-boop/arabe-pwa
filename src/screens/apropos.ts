@@ -24,7 +24,7 @@ import {
   type Apercu,
 } from '../data/sauvegarde';
 import { dateLongue, depuisISO } from '../domain/dates';
-import { clipsDesLecons } from '../domain/clips-audio';
+import { AVERTISSEMENT_FINALE, clipsDesLecons, finaleMalPrononcee } from '../domain/clips-audio';
 import { clipsManquants } from '../ui/lecture';
 import { nomVoix, surVoixChangees, voixDuSysteme } from '../ui/synthese';
 import { afficherBandeau } from '../ui/bandeau';
@@ -425,7 +425,9 @@ async function dessinerHorsLigne(hote: HTMLElement): Promise<void> {
  */
 function dessinerVoix(hote: HTMLElement): void {
   const dessiner = () => {
-    const attendus = clipsDesLecons().length;
+    const clips = clipsDesLecons();
+    const attendus = clips.length;
+    const concernes = clips.filter((clip) => finaleMalPrononcee(clip.texte)).length;
     const manquants = clipsManquants();
     const nom = nomVoix();
     const toutes = voixDuSysteme();
@@ -457,6 +459,19 @@ function dessinerVoix(hote: HTMLElement): void {
               'Vérifie le mode hors connexion ci-dessus, puis accepte la mise à jour.',
           })
         : null,
+
+      // Un defaut connu se dit. Le taire reviendrait a laisser quelqu'un
+      // s'entrainer sur une finale fausse en croyant la voix fiable.
+      el(
+        'p',
+        { class: 'note apropos__reserve' },
+        el('strong', { text: 'Réserve : ' }),
+        el('span', {
+          text:
+            `${concernes} des ${attendus} phrases se terminent par un nominatif ` +
+            `indéfini. ${AVERTISSEMENT_FINALE}`,
+        }),
+      ),
 
       // Les voix du systeme ne servent plus que de secours, pour la darija et
       // les textes importes. Le detail reste accessible : c'est lui qui a
