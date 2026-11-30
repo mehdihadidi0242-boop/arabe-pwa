@@ -1241,16 +1241,21 @@ button {
   cursor: pointer;
 }
 
-.diagnostic__liste {
+.diagnostic__bloc {
   margin: 0;
-  padding-inline-start: var(--space-5);
-  color: var(--ink-2);
-  line-height: 1.7;
 }
 
-.diagnostic__arabe {
-  color: var(--accent);
-  font-weight: 600;
+/* Les codes de langue, et non les quatre-vingts voix : une liste de cette
+   longueur ne se lit pas, et c'est la presence d'un « ar » qu'on cherche.
+   `break-all` parce qu'un code ne doit pas deborder sur un ecran etroit. */
+.diagnostic__langues {
+  margin: 0;
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--ink-2);
+  overflow-wrap: break-word;
+  user-select: all;
 }
 
 .diagnostic__version {

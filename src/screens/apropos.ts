@@ -428,10 +428,9 @@ function dessinerVoix(hote: HTMLElement): void {
           : messageSansVoix(),
       }),
 
-      // Liste brute de ce que le telephone expose. C'est elle qui departage
-      // un probleme de reglages du telephone d'un defaut de l'application :
-      // aucune voix arabe ici veut dire que le moteur de synthese choisi
-      // n'en fournit pas — sur Samsung, c'est le cas du moteur maison.
+      // Ce que le telephone expose vraiment. C'est ce decompte qui departage
+      // un probleme de reglages d'un defaut de l'application : aucune voix
+      // arabe ici veut dire que le probleme est du cote du telephone.
       el(
         'details',
         { class: 'diagnostic' },
@@ -441,23 +440,18 @@ function dessinerVoix(hote: HTMLElement): void {
         toutes.length === 0
           ? el('p', { class: 'note', text: 'Le système n’en expose aucune.' })
           : el(
-              'ul',
-              { class: 'diagnostic__liste' },
-              ...toutes.map((v) =>
-                el('li', {
-                  class: v.langue.toLowerCase().startsWith('ar') ? 'diagnostic__arabe' : '',
-                  text: `${v.nom} — ${v.langue}${v.locale ? '' : ' (réseau)'}`,
-                }),
-              ),
+              'div',
+              { class: 'diagnostic__bloc' },
+              // Les codes de langue plutot que les 87 voix : c'est ce qu'on
+              // cherche, et une liste illisible ne se lit pas.
+              el('p', { class: 'note', text: 'Langues disponibles :' }),
+              el('p', {
+                class: 'diagnostic__langues',
+                text: [...new Set(toutes.map((v) => v.langue))].sort().join('  ·  '),
+              }),
             ),
-        arabes.length === 0
-          ? el('p', {
-              class: 'note',
-              text:
-                'Aucune voix arabe dans cette liste : le moteur de synthèse choisi dans ' +
-                'les réglages du téléphone n’en fournit pas. Sur Samsung, bascule le ' +
-                'moteur sur « Services vocaux de Google ».',
-            })
+        arabes.length === 0 && toutes.length > 0
+          ? el('p', { class: 'note', text: pisteSansArabe(toutes.length) })
           : null,
       ),
 
@@ -472,6 +466,40 @@ function dessinerVoix(hote: HTMLElement): void {
 
   surVoixChangees(dessiner, hote);
   dessiner();
+}
+
+/**
+ * Piste a suivre quand le systeme expose des voix mais aucune en arabe.
+ *
+ * Les deux causes ne se soignent pas de la meme facon, et le nombre de voix
+ * les departage. Le moteur maison de Samsung n'en expose qu'une poignee :
+ * il faut alors basculer sur celui de Google. Au-dela, le moteur de Google
+ * est deja en place et c'est la donnee vocale arabe qui manque — or Chrome
+ * releve la liste du moteur au demarrage de son processus, si bien qu'une
+ * voix tout juste installee reste invisible jusqu'a un arret force.
+ *
+ * Constate pour de vrai : 87 voix, aucune en arabe, et le conseil de
+ * basculer sur Google ne pouvait que faire perdre du temps.
+ */
+const VOIX_MOTEUR_RICHE = 20;
+
+function pisteSansArabe(nombreDeVoix: number): string {
+  if (nombreDeVoix < VOIX_MOTEUR_RICHE) {
+    return (
+      'Aucune voix arabe, et peu de voix en tout : le moteur de synthèse ' +
+      'choisi dans les réglages du téléphone n’en fournit pas. Sur Samsung, ' +
+      'bascule le moteur sur « Services vocaux de Google ».'
+    );
+  }
+
+  return (
+    'Aucune voix arabe, alors que le moteur en expose beaucoup : la donnée ' +
+    'vocale arabe n’est pas installée pour lui. Dans Paramètres → ' +
+    'Synthèse vocale → engrenage → « Installer les données vocales », ' +
+    'télécharge l’arabe. Si tu l’as déjà fait, ferme complètement Chrome ' +
+    '(Paramètres → Applications → Chrome → Forcer l’arrêt) : Chrome relève ' +
+    'la liste des voix au démarrage et ne voit pas celles ajoutées depuis.'
+  );
 }
 
 /**

@@ -30,6 +30,15 @@ let voixRetenue: SpeechSynthesisVoice | null = null;
 /** Faux tant qu'aucune lecture n'a encore abouti. */
 let listePrete = false;
 
+/**
+ * Nombre de voix vues a la derniere lecture.
+ *
+ * Il sert a prevenir les abonnes quand la liste du systeme grossit sans pour
+ * autant livrer une voix arabe : l'ecran de diagnostic affiche ce decompte, et
+ * un decompte qui ne bouge pas quand la liste bouge raconte n'importe quoi.
+ */
+let dernierNombre = -1;
+
 interface Abonne {
   rappel: () => void;
   /** Element associe : l'abonnement cesse quand il quitte le document. */
@@ -80,7 +89,11 @@ function relire(): boolean {
   const etaitPrete = listePrete;
   listePrete = true;
 
-  if ((voixRetenue?.name ?? null) !== avant || !etaitPrete) notifier();
+  const nombreAvant = dernierNombre;
+  dernierNombre = voix.length;
+
+  const change = (voixRetenue?.name ?? null) !== avant || voix.length !== nombreAvant;
+  if (change || !etaitPrete) notifier();
   return voixRetenue !== null;
 }
 
