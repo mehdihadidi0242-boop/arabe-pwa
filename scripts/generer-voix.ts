@@ -24,6 +24,7 @@
  */
 
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdir, readdir, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -47,14 +48,17 @@ interface Options {
   modele: string | null;
   /** Regenere meme les clips deja presents. */
   force: boolean;
+  /** N'affiche qu'une empreinte du pack attendu, pour la cle de cache. */
+  empreinte: boolean;
 }
 
 function lireOptions(argv: string[]): Options {
-  const options: Options = { liste: false, modele: null, force: false };
+  const options: Options = { liste: false, modele: null, force: false, empreinte: false };
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--liste') options.liste = true;
+    else if (arg === '--empreinte') options.empreinte = true;
     else if (arg === '--force') options.force = true;
     else if (arg === '--modele') {
       const valeur = argv[i + 1];
@@ -147,6 +151,23 @@ async function main(): Promise<number> {
   const options = lireOptions(process.argv.slice(2));
   const clips = clipsDesLecons();
   const attendus = new Set(clips.map((c) => c.nom));
+
+  // Empreinte du pack attendu, pour servir de cle de cache dans la CI.
+  //
+  // Elle ne porte que sur les textes arabes. Une cle calculee sur les
+  // fichiers de lecons, comme au depart, faisait tout regenerer des qu'on
+  // retouchait une explication en francais — or reecrire la prose est
+  // exactement le genre de modification qu'on fait souvent, et qui ne change
+  // pas un seul son.
+  if (options.empreinte) {
+    console.log(
+      createHash('sha256')
+        .update(clips.map((c) => `${c.nom}\t${c.texte}`).join('\n'))
+        .digest('hex')
+        .slice(0, 16),
+    );
+    return 0;
+  }
 
   await mkdir(SORTIE, { recursive: true });
 

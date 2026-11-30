@@ -15,16 +15,16 @@ export const phraseNominale: Lecon = {
   titre: 'La phrase nominale',
   titreAr: 'الجُمْلَة الاسْمِيَّة',
   resume:
-    'Dire « X est Y » en arabe, sans verbe, et savoir distinguer une phrase ' +
-    "d'un simple groupe de mots.",
+    'Dire « X est Y » sans verbe « être », et ne plus confondre une phrase ' +
+    'avec un simple groupe de mots.',
 
   sections: [
     {
       type: 'texte',
       contenu:
-        "L'arabe n'emploie pas de verbe « être » au présent. Pour dire « l'étudiant " +
-        'est grand », on pose simplement les deux mots côte à côte. La langue tient ' +
-        'debout sans copule : ce qui relie les deux morceaux, ce sont leurs terminaisons.',
+        'En français, « est » n’est pas facultatif : « l’étudiant grand » ne veut rien ' +
+        'dire. L’arabe fait l’inverse. Au présent, il n’a pas de verbe « être » du ' +
+        'tout : on pose les deux mots côte à côte, et c’est déjà une phrase.',
     },
     {
       type: 'exemples',
@@ -41,26 +41,26 @@ export const phraseNominale: Lecon = {
         },
       ],
     },
-    { type: 'titre', contenu: 'Les deux morceaux' },
+    { type: 'titre', contenu: 'Deux petits mots que tu connais déjà' },
     {
       type: 'texte',
       contenu:
-        'Une phrase nominale a deux parties. Le **mubtadaʾ** (المُبْتَدَأ), « ce par quoi ' +
-        'on commence », est ce dont on parle. Le **khabar** (الخَبَر), « la nouvelle », ' +
-        'est ce qu’on en dit.',
+        'Le français distingue « le » de « un ». L’arabe aussi, mais il les écrit ' +
+        'autrement : الـ se colle **devant** le mot, et « un » s’écrit **à la fin**, ' +
+        'avec le double trait du tanwīn.',
     },
     {
       type: 'regle',
       contenu:
-        'Le mubtadaʾ est normalement **défini**, le khabar **indéfini**, et tous deux ' +
-        'sont au **nominatif** : damma (ـُ) sur le mot défini, tanwīn damma (ـٌ) sur ' +
-        "l'indéfini.",
+        'الـ collé devant = « **le / la** ». Tanwīn ـٌ à la fin = « **un / une** ». ' +
+        'Un mot porte l’un ou l’autre, jamais les deux.',
     },
     {
       type: 'texte',
       contenu:
-        'Un mot est défini quand il porte l’article الـ, quand c’est un nom propre, ' +
-        'ou quand c’est un pronom. Il est indéfini quand il porte un tanwīn.',
+        'Et c’est tout ce qu’il faut pour lire la phrase. الطَّالِبُ كَبِيرٌ se lit mot à ' +
+        'mot « l’étudiant — un-grand », ce qu’on dit en français « l’étudiant est ' +
+        'grand ». Le second mot est toujours celui qui porte « un ».',
     },
     {
       type: 'exemples',
@@ -69,13 +69,13 @@ export const phraseNominale: Lecon = {
           ar: 'مُحَمَّدٌ طَالِبٌ',
           translit: 'muḥammadun ṭālibun',
           fr: 'Mohammed est étudiant.',
-          note: 'Un nom propre est défini par lui-même, mais garde son tanwīn.',
+          note: 'Un prénom n’a pas besoin de « le » : il désigne déjà quelqu’un.',
         },
         {
           ar: 'أَنَا طَالِبٌ',
           translit: 'anā ṭālibun',
           fr: 'Je suis étudiant.',
-          note: 'Un pronom peut servir de mubtadaʾ.',
+          note: 'Comme en français, on peut commencer par un pronom.',
         },
         {
           ar: 'هُوَ مُعَلِّمٌ',
@@ -84,36 +84,43 @@ export const phraseNominale: Lecon = {
         },
       ],
     },
-    { type: 'titre', contenu: "Le piège à ne jamais manquer" },
-    {
-      type: 'piege',
-      contenu:
-        'Si le second mot est **défini** lui aussi, ce n’est plus une phrase : c’est un ' +
-        'nom suivi de son adjectif. La différence tient à un seul article.',
-    },
-    {
-      type: 'tableau',
-      entetes: ['Arabe', 'Français', 'Ce que c’est'],
-      lignes: [
-        ['الطَّالِبُ كَبِيرٌ', "L'étudiant est grand.", 'une phrase complète'],
-        ['الطَّالِبُ الْكَبِيرُ', "le grand étudiant", 'un groupe de mots, pas une phrase'],
-        ['الْبَيْتُ جَمِيلٌ', 'La maison est belle.', 'une phrase complète'],
-        ['الْبَيْتُ الْجَمِيلُ', 'la belle maison', 'un groupe de mots'],
-      ],
-    },
+    { type: 'titre', contenu: 'Le piège à ne jamais manquer' },
     {
       type: 'texte',
       contenu:
-        'C’est la confusion la plus coûteuse au début : elle fait lire « le grand ' +
-        'étudiant » là où le texte dit « l’étudiant est grand ». Vérifie toujours si ' +
-        'le second mot porte l’article.',
+        'Si le second mot porte « le » au lieu de « un », ce n’est plus une phrase. ' +
+        'Le français fait pareil : « l’étudiant le grand », ça ne se dit pas non plus. ' +
+        'Un seul article sépare les deux.',
     },
-    { type: 'titre', contenu: "L'accord" },
     {
-      type: 'regle',
+      type: 'tableau',
+      entetes: ['Arabe', 'Mot à mot', 'Ce que c’est'],
+      lignes: [
+        ['الطَّالِبُ كَبِيرٌ', 'l’étudiant — un-grand', 'une phrase : « l’étudiant est grand »'],
+        [
+          'الطَّالِبُ الْكَبِيرُ',
+          'l’étudiant — le-grand',
+          'pas une phrase : « le grand étudiant »',
+        ],
+        ['الْبَيْتُ جَمِيلٌ', 'la maison — une-belle', 'une phrase : « la maison est belle »'],
+        ['الْبَيْتُ الْجَمِيلُ', 'la maison — la-belle', 'pas une phrase : « la belle maison »'],
+      ],
+    },
+    {
+      type: 'piege',
       contenu:
-        'Le khabar s’accorde en genre avec le mubtadaʾ. Au féminin, il prend le ' +
-        'tāʾ marbūṭa : ـَةٌ.',
+        'Avant de traduire, regarde **le second mot**. S’il a l’article, tu n’as pas ' +
+        'une phrase sous les yeux mais un groupe de mots. C’est l’erreur qui coûte le ' +
+        'plus cher au début, parce qu’elle ne se voit pas : la traduction obtenue a ' +
+        'l’air correcte.',
+    },
+    { type: 'titre', contenu: 'L’accord' },
+    {
+      type: 'texte',
+      contenu:
+        'Comme en français on passe de « petit » à « petite », l’arabe accorde aussi ' +
+        'l’adjectif. Au féminin, il ajoute un ة à la fin — et le « un » vient se ' +
+        'poser dessus : ـَةٌ.',
     },
     {
       type: 'exemples',
@@ -122,7 +129,7 @@ export const phraseNominale: Lecon = {
           ar: 'الْمَدْرَسَةُ كَبِيرَةٌ',
           translit: 'al-madrasatu kabīratun',
           fr: "L'école est grande.",
-          note: 'مَدْرَسَة est féminin : l’adjectif prend ة.',
+          note: 'مَدْرَسَة est féminin, l’adjectif prend donc ة lui aussi.',
         },
         {
           ar: 'الْوَلَدُ صَغِيرٌ',
@@ -153,6 +160,16 @@ export const phraseNominale: Lecon = {
         ['جَدِيدٌ', 'jadīd', 'nouveau'],
       ],
     },
+    { type: 'titre', contenu: 'Les noms savants' },
+    {
+      type: 'texte',
+      contenu:
+        'Tu n’en as pas besoin pour les exercices, mais tu les croiseras dans les ' +
+        'grammaires : le premier morceau s’appelle le **mubtadaʾ** (المُبْتَدَأ, ' +
+        '« ce par quoi on commence ») et le second le **khabar** (الخَبَر, ' +
+        '« la nouvelle »). Une phrase bâtie ainsi est dite **nominale**, parce ' +
+        'qu’elle commence par un nom et non par un verbe.',
+    },
   ],
 
   exercices: [
@@ -166,8 +183,9 @@ export const phraseNominale: Lecon = {
       bonne: 1,
       tolerance: 'stricte',
       explication:
-        'Le khabar doit être indéfini. Avec l’article, الطَّالِبُ الْكَبِيرُ ne veut plus dire ' +
-        '« l’étudiant est grand » mais « le grand étudiant ».',
+        'Le second mot doit porter « un », pas « le ». Avec l’article, ' +
+        'الطَّالِبُ الْكَبِيرُ ne veut plus dire « l’étudiant est grand » mais ' +
+        '« le grand étudiant ».',
     },
     {
       id: 'pn-2',
@@ -227,7 +245,8 @@ export const phraseNominale: Lecon = {
       segments: ['أَنَا', 'طَالِبٌ', 'جَدِيدٌ'],
       tolerance: 'consonnes',
       explication:
-        'Le pronom sert de mubtadaʾ, puis vient le khabar, et l’adjectif suit le nom ' +
+        'On commence par le pronom, puis vient ce qu’on en dit, et l’adjectif suit ' +
+        'le nom ' +
         'qu’il qualifie — l’inverse du français.',
     },
     {

@@ -98,15 +98,19 @@ jobs:
           curl -fsSL --retry 3 -o .voix-modele/voix.onnx "$RACINE/ar_JO-clartts-medium.onnx"
           curl -fsSL --retry 3 -o .voix-modele/voix.onnx.json "$RACINE/ar_JO-clartts-medium.onnx.json"
 
+      - name: Calculer l'empreinte du pack attendu
+        id: pack
+        # L'empreinte ne porte que sur les textes arabes. Une cle calculee sur
+        # les fichiers de lecons faisait tout regenerer des qu'on retouchait
+        # une explication en francais, ce qui arrive souvent et ne change pas
+        # un seul son.
+        run: echo "cle=$(npx tsx scripts/generer-voix.ts --empreinte)" >> "$GITHUB_OUTPUT"
+
       - name: Mettre en cache les clips deja generes
         uses: actions/cache@v4
         with:
           path: public/audio
-          # La cle depend des textes et du generateur : un texte corrige
-          # regenere son clip, et une retouche de style ne regenere rien.
-          key: >-
-            voix-clips-${{ hashFiles('src/data/lecons/**',
-            'src/domain/clips-audio.ts', 'scripts/generer-voix.ts') }}
+          key: voix-clips-${{ steps.pack.outputs.cle }}
 
       - name: Generer le pack de voix
         run: npx tsx scripts/generer-voix.ts --modele .voix-modele/voix.onnx
