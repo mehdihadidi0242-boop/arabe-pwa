@@ -21,7 +21,20 @@ export function enregistrerServiceWorker(): void {
       try {
         const enregistrement = await navigator.serviceWorker.register('./sw.js', {
           scope: './',
+          // Le script du service worker est toujours relu sur le reseau, et
+          // jamais pris dans le cache HTTP. Sans cela, l'hebergeur pouvait le
+          // faire garder plusieurs minutes et une nouvelle version passait
+          // inapercue au lancement.
+          updateViaCache: 'none',
         });
+
+        // On demande explicitement au navigateur de verifier. Il le fait de
+        // lui-meme a la navigation, mais une application installee relancee
+        // depuis les applications recentes ne navigue pas : la verification
+        // n'avait alors jamais lieu, et le bandeau de mise a jour ne
+        // s'affichait pas.
+        void enregistrement.update().catch(() => undefined);
+        surveillerLesMisesAJour(enregistrement);
 
         // Une version en attente des le depart : l'onglet precedent n'a jamais
         // ete ferme depuis la derniere mise a jour.
@@ -56,6 +69,27 @@ export function enregistrerServiceWorker(): void {
         // fonctionne, simplement sans mode hors connexion.
       }
     })();
+  });
+}
+
+/** Delai minimal entre deux verifications de mise a jour. */
+const INTERVALLE_VERIFICATION_MS = 30 * 60 * 1000;
+
+/**
+ * Redemande une verification quand l'application revient au premier plan.
+ *
+ * Une application installee peut rester ouverte des jours : sans cela, elle
+ * ne decouvrirait une nouvelle version qu'au prochain demarrage a froid.
+ * L'intervalle evite d'interroger le reseau a chaque va-et-vient.
+ */
+function surveillerLesMisesAJour(enregistrement: ServiceWorkerRegistration): void {
+  let derniereVerification = Date.now();
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (Date.now() - derniereVerification < INTERVALLE_VERIFICATION_MS) return;
+    derniereVerification = Date.now();
+    void enregistrement.update().catch(() => undefined);
   });
 }
 
