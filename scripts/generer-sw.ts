@@ -9,10 +9,12 @@
  * Lance par `npm run build`.
  */
 
-import { readdir, stat, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  type FichierPrecache,
   listeDePrecache,
   manquants,
   MARQUE_VERSION,
@@ -46,10 +48,21 @@ if (absents.length > 0) {
   process.exit(1);
 }
 
+// Empreinte du contenu de chaque fichier precache. C'est elle, et non la
+// seule liste des noms, qui determine la version : voir versionDe.
+const empreintes: FichierPrecache[] = await Promise.all(
+  liste.map(async (chemin) => ({
+    chemin,
+    empreinte: createHash('sha256')
+      .update(await readFile(join(DIST, chemin)))
+      .digest('hex'),
+  })),
+);
+
 // La version se calcule sur une source portant une marque plutot que son
 // propre numero : sans cela, le numero dependrait de lui-meme.
 const squelette = sourceServiceWorker(liste, MARQUE_VERSION);
-const version = versionDe(liste, squelette);
+const version = versionDe(empreintes, squelette);
 
 await writeFile(join(DIST, 'sw.js'), sourceServiceWorker(liste, version), 'utf8');
 

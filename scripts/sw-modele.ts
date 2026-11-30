@@ -25,23 +25,38 @@ export function listeDePrecache(fichiers: readonly string[]): string[] {
 export const MARQUE_VERSION = '__VERSION__';
 
 /**
- * Nom de cache derive de la liste des fichiers **et** du code du service
+ * Nom de cache derive du **contenu** des fichiers et du code du service
  * worker.
  *
- * Les deux comptent. Un fichier qui change de nom doit renouveler le cache,
+ * Les deux comptent. Un fichier qui change doit renouveler le cache,
  * evidemment — mais un changement de logique aussi : sans cela, une
  * correction du service worker reutiliserait un cache façonne par l'ancienne
  * logique, et l'ancien cache ne serait jamais supprime. Le defaut a ete
  * constate pour de vrai : une correction du gestionnaire de navigation
  * laissait le nom de cache inchange.
+ *
+ * On hache le **contenu** et non la liste des noms, depuis qu'une mesure a
+ * montre le trou : Vite appose une empreinte au nom des fichiers qu'il
+ * produit, mais pas a index.html, au manifeste, aux icones, ni a rien de
+ * public/. Deux constructions au contenu different donnaient alors un
+ * service worker identique au bit pres — le navigateur n'y voyait aucune
+ * mise a jour, et la modification ne quittait jamais le serveur. Le defaut
+ * etait masque par l'horodatage glisse dans le bundle, qui change de minute
+ * en minute : une protection accidentelle, pas une conception.
  */
-export function versionDe(liste: readonly string[], modele: string): string {
-  return createHash('sha256')
-    .update(liste.join('\n'))
-    .update('\0')
-    .update(modele)
-    .digest('hex')
-    .slice(0, 12);
+export function versionDe(fichiers: readonly FichierPrecache[], modele: string): string {
+  const empreinte = createHash('sha256');
+  for (const fichier of fichiers) {
+    empreinte.update(fichier.chemin).update('\t').update(fichier.empreinte).update('\n');
+  }
+  return empreinte.update('\0').update(modele).digest('hex').slice(0, 12);
+}
+
+/** Un fichier precache, avec l'empreinte de son contenu. */
+export interface FichierPrecache {
+  chemin: string;
+  /** Empreinte du contenu, et non du nom. */
+  empreinte: string;
 }
 
 /** Verifie qu'aucun fichier indispensable ne manque. */

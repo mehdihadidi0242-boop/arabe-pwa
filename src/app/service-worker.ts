@@ -150,15 +150,48 @@ function attendreActivation(enregistrement: ServiceWorkerRegistration): Promise<
   });
 }
 
+/**
+ * Delai au-dela duquel on recharge sans attendre le changement de
+ * controleur.
+ *
+ * `controllerchange` est la bonne facon de savoir que la nouvelle version a
+ * pris la main, mais elle n'est pas garantie : le service worker en attente
+ * peut avoir ete rendu obsolete par une version encore plus recente, auquel
+ * cas le message ne reveille personne et l'evenement n'arrive jamais. Sans
+ * repli, le bouton reste alors sans effet visible — c'est ce qui a ete
+ * signale depuis un telephone.
+ *
+ * Recharger de toute facon est sans danger : au pire la page revient telle
+ * quelle, et l'enregistrement repart a la recherche de la derniere version.
+ */
+const DELAI_REPLI_MS = 2500;
+
 function proposerMiseAJour(entrant: ServiceWorker): void {
   if (document.querySelector('.maj')) return;
 
   let rechargement = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
+  const recharger = (): void => {
     if (rechargement) return;
     rechargement = true;
     location.reload();
-  });
+  };
+
+  navigator.serviceWorker.addEventListener('controllerchange', recharger);
+
+  const valider = el('button', {
+    type: 'button',
+    class: 'bouton bouton--compact',
+    text: 'Mettre à jour',
+    onClick: () => {
+      // Le retour immediat compte autant que la mise a jour elle-meme : un
+      // bouton qui ne change pas d'etat passe pour casse, et on le repousse
+      // en boucle au lieu d'attendre.
+      valider.disabled = true;
+      valider.textContent = 'Mise à jour…';
+      entrant.postMessage({ type: 'ACTIVER_MAINTENANT' });
+      setTimeout(recharger, DELAI_REPLI_MS);
+    },
+  }) as HTMLButtonElement;
 
   const banniere = el(
     'div',
@@ -167,12 +200,7 @@ function proposerMiseAJour(entrant: ServiceWorker): void {
     el(
       'div',
       { class: 'maj__actions' },
-      el('button', {
-        type: 'button',
-        class: 'bouton bouton--compact',
-        text: 'Mettre à jour',
-        onClick: () => entrant.postMessage({ type: 'ACTIVER_MAINTENANT' }),
-      }),
+      valider,
       el('button', {
         type: 'button',
         class: 'bouton bouton--secondaire bouton--compact',

@@ -10,6 +10,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   EXCLUS,
+  type FichierPrecache,
   MARQUE_VERSION,
   INDISPENSABLES,
   listeDePrecache,
@@ -86,26 +87,36 @@ describe('fichiers indispensables', () => {
   });
 });
 
+/**
+ * Transforme une liste de chemins en fichiers precaches, chacun portant une
+ * empreinte derivee de son nom. Les tests qui ne s'interessent qu'aux noms
+ * gardent ainsi leur sens ; ceux qui portent sur le contenu donnent une
+ * empreinte explicite.
+ */
+function avecEmpreintes(chemins: readonly string[]): FichierPrecache[] {
+  return chemins.map((chemin) => ({ chemin, empreinte: `contenu-de-${chemin}` }));
+}
+
 describe('nom du cache', () => {
   it('est stable pour une meme construction', () => {
-    expect(versionDe(listeDePrecache(DIST), MODELE)).toBe(versionDe(listeDePrecache(DIST), MODELE));
+    expect(versionDe(avecEmpreintes(listeDePrecache(DIST)), MODELE)).toBe(versionDe(avecEmpreintes(listeDePrecache(DIST)), MODELE));
   });
 
   it('change des qu’un fichier change de nom', () => {
     // C'est ce qui garantit qu'une nouvelle version n'ira pas lire l'ancien
     // cache, et que l'ancien sera supprime a l'activation.
-    const avant = versionDe(listeDePrecache(DIST), MODELE);
+    const avant = versionDe(avecEmpreintes(listeDePrecache(DIST)), MODELE);
     const renommee = DIST.map((f) =>
       f.startsWith('assets/index-') && f.endsWith('.js') ? 'assets/index-AUTRE.js' : f,
     );
-    expect(versionDe(listeDePrecache(renommee), MODELE)).not.toBe(avant);
+    expect(versionDe(avecEmpreintes(listeDePrecache(renommee)), MODELE)).not.toBe(avant);
   });
 
   it('change quand un fichier est ajoute ou retire', () => {
-    const base = versionDe(listeDePrecache(DIST), MODELE);
-    expect(versionDe(listeDePrecache([...DIST, 'assets/nouveau.js']), MODELE)).not.toBe(base);
+    const base = versionDe(avecEmpreintes(listeDePrecache(DIST)), MODELE);
+    expect(versionDe(avecEmpreintes(listeDePrecache([...DIST, 'assets/nouveau.js'])), MODELE)).not.toBe(base);
     expect(
-      versionDe(listeDePrecache(DIST.filter((f) => f !== 'favicon.png')), MODELE),
+      versionDe(avecEmpreintes(listeDePrecache(DIST.filter((f) => f !== 'favicon.png'))), MODELE),
     ).not.toBe(base);
   });
 
@@ -113,17 +124,39 @@ describe('nom du cache', () => {
     // Le defaut qui a motive ce second argument : corriger la logique du
     // service worker laissait le nom de cache inchange, donc l'ancien cache
     // survivait et la nouvelle logique reutilisait son contenu.
-    const liste = listeDePrecache(DIST);
+    const fichiers = avecEmpreintes(listeDePrecache(DIST));
     const autreModele = MODELE.replace("cache.match('./')", "cache.match('./autre')");
     expect(autreModele).not.toBe(MODELE);
-    expect(versionDe(liste, autreModele)).not.toBe(versionDe(liste, MODELE));
+    expect(versionDe(fichiers, autreModele)).not.toBe(versionDe(fichiers, MODELE));
   });
 
   it('ne depend pas de l’ordre de lecture du repertoire', () => {
-    expect(versionDe(listeDePrecache(DIST), MODELE)).toBe(
-      versionDe(listeDePrecache([...DIST].reverse()), MODELE),
+    expect(versionDe(avecEmpreintes(listeDePrecache(DIST)), MODELE)).toBe(
+      versionDe(avecEmpreintes(listeDePrecache([...DIST].reverse())), MODELE),
     );
   });
+
+  it('change quand le contenu d’un fichier change, a noms identiques', () => {
+    // Le trou mesure : Vite appose une empreinte au nom des fichiers qu'il
+    // produit, mais pas a index.html, au manifeste, aux icones ni a rien de
+    // public/. Sans ce test, deux constructions au contenu different
+    // donnaient un service worker identique au bit pres, et la modification
+    // ne quittait jamais le serveur.
+    const avant = versionDe(avecEmpreintes(listeDePrecache(DIST)), MODELE);
+    const modifie = avecEmpreintes(listeDePrecache(DIST)).map((f) =>
+      f.chemin === 'index.html' ? { ...f, empreinte: 'autre-contenu' } : f,
+    );
+    expect(versionDe(modifie, MODELE)).not.toBe(avant);
+  });
+
+  it('ne change pas quand rien ne change, ni nom ni contenu', () => {
+    // L'inverse compte aussi : une version qui bougerait sans raison ferait
+    // retelecharger tout le precache — dont le mega-octet du pack de voix —
+    // a chaque publication.
+    const fichiers = avecEmpreintes(listeDePrecache(DIST));
+    expect(versionDe(fichiers, MODELE)).toBe(versionDe([...fichiers], MODELE));
+  });
+
 });
 
 describe('source generee', () => {
