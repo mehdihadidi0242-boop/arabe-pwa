@@ -26,6 +26,7 @@ import { contientArabe, type Tolerance } from '../../domain/arabe';
 import { formaterIntervalle, intervalleSi } from '../../domain/sm2';
 import type { Card, Note } from '../../domain/types';
 import { petitBoutonEcouter } from '../../ui/bouton-ecouter';
+import { plateauMarelle } from './jeux/marelle';
 import { champArabe, type ChampArabe } from '../../ui/champ-arabe';
 import { el, remplacer } from '../../ui/dom';
 
@@ -244,35 +245,19 @@ export function monterCoureur(racine: HTMLElement, options: OptionsCoureur): voi
   function zoneReponse(exercice: Exercice): HTMLElement {
     switch (exercice.type) {
       case 'qcm':
-        return el(
-          'div',
-          { class: 'coureur__options', role: 'group', 'aria-label': 'Réponses possibles' },
-          // Chaque proposition arabe peut etre ecoutee : choisir entre deux
-          // formes proches se fait autant a l'oreille qu'a l'oeil.
-          ...exercice.options.map((option, index) => {
-            const bouton = el('button', {
-              type: 'button',
-              class: `option ${reponse === index ? 'option--choisie' : ''} ${
-                contientArabe(option) ? 'ar' : ''
-              }`,
-              dir: contientArabe(option) ? 'rtl' : 'ltr',
-              'aria-pressed': reponse === index ? 'true' : 'false',
-              text: option,
-              onClick: () => {
-                reponse = index;
-                dessiner();
-              },
-            });
-
-            if (!contientArabe(option)) return bouton;
-            return el(
-              'div',
-              { class: 'coureur__option-ligne' },
-              bouton,
-              petitBoutonEcouter(option, options.dire),
-            );
-          }),
-        );
+        // Les propositions ne sont plus cochees dans une liste mais sautees
+        // sur une marelle. Meme exercice, meme correction : seule la facon de
+        // le poser change, et elle rend l'exercice jouable plutot que subi.
+        return plateauMarelle({
+          propositions: exercice.options,
+          graine: exercice.id,
+          choisie: typeof reponse === 'number' ? reponse : null,
+          surChoix: (index) => {
+            reponse = index;
+            dessiner();
+          },
+          ...(options.dire ? { dire: options.dire } : {}),
+        });
 
       case 'ordre':
         return zoneOrdre(exercice.segments, exercice.id);

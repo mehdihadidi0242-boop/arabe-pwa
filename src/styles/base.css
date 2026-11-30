@@ -1246,6 +1246,128 @@ button {
   color: var(--ink-2);
 }
 
+/* Marelle : les exercices a choix, dessines a la craie.
+
+   Une marelle se reconnait a sa silhouette — un chemin etroit de cases
+   hautes qui monte — et non a ses bordures. D'ou la colonne resserree et
+   centree : en pleine largeur, le plateau redevenait une liste de lignes.
+   Les cases restent toutefois des rectangles et non des carres, parce que
+   plusieurs propositions sont des phrases entieres. */
+.marelle {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+  max-width: 340px;
+  margin-inline: auto;
+}
+
+/* Le ciel : la demi-lune tracee au bout du parcours. */
+.marelle__ciel {
+  padding: var(--space-3) 0 var(--space-2);
+  border: 2px dashed var(--line);
+  border-bottom: none;
+  border-radius: 999px 999px 0 0;
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-align: center;
+}
+
+.marelle__rangee {
+  display: flex;
+  gap: 6px;
+}
+
+.marelle__rangee > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Une case. Le pointille evoque la craie ; la case choisie passe en trait
+   plein, pour qu'on voie ou la pierre est posee sans compter sur la seule
+   couleur. */
+.marelle__case {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 68px;
+  padding: var(--space-4) var(--space-3) var(--space-3);
+  border: 2px dashed var(--line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.marelle__case--ici {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Le numero a la craie, dans le coin, comme sur un trottoir. */
+.marelle__numero {
+  position: absolute;
+  top: 4px;
+  inset-inline-start: 8px;
+  color: var(--ink-2);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.marelle__texte {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* La pierre. Un disque, pose dans le coin de la case ou l'on est. */
+.marelle__pierre {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.marelle__pierre--posee {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 8px;
+}
+
+/* Le bouton d'ecoute reste hors de la case : le mettre dedans ferait sauter
+   sur la case en voulant seulement entendre la proposition. */
+.marelle__case-ligne {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.marelle__case-ligne > .marelle__case {
+  flex: 1 1 auto;
+}
+
+/* La terre : la ligne de depart, en bas du parcours. */
+.marelle__terre {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 2px solid var(--line);
+  color: var(--ink-2);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
 /* Replis de diagnostic : utiles quand ça ne marche pas, discrets sinon. */
 .diagnostic {
   padding: var(--space-2) 0;
