@@ -10,6 +10,8 @@
   --surface: #fffdf8;
   --surface-2: #eeeae0;
   --line: #dad3c4;
+  /* Trait de craie de la marelle. Decoratif : le texte du jeu garde --ink-2. */
+  --craie: #b0a894;
   --ink: #1e211f; /* 14,7:1 sur --bg */
   --ink-2: #565c57; /* 6,2:1 */
   --accent: #1f5c4f; /* 7,0:1 */
@@ -57,6 +59,8 @@
     --surface: #1c211e;
     --surface-2: #262c28;
     --line: #343b36;
+  --craie: #5c6762;
+    --craie: #5c6762;
     --ink: #eceae3; /* 14,9:1 */
     --ink-2: #a9afa8; /* 8,0:1 */
     --accent: #7cc4ae; /* 8,8:1 */

@@ -1248,37 +1248,50 @@ button {
 
 /* Marelle : les exercices a choix, dessines a la craie.
 
-   Une marelle se reconnait a sa silhouette — un chemin etroit de cases
-   hautes qui monte — et non a ses bordures. D'ou la colonne resserree et
-   centree : en pleine largeur, le plateau redevenait une liste de lignes.
-   Les cases restent toutefois des rectangles et non des carres, parce que
-   plusieurs propositions sont des phrases entieres. */
+   Le modele est une vraie marelle de trottoir : traits **pleins** et clairs,
+   cases hautes, numeros bien visibles, et un ciel en demi-lune au bout. La
+   premiere version etait en pointilles et en pleine largeur, ce qui donnait
+   un formulaire ; une marelle se reconnait a sa silhouette.
+
+   Les cases restent plus larges que hautes, la ou celles du trottoir sont
+   carrees : plusieurs propositions sont des phrases entieres, et un carre
+   les tasserait jusqu'a l'illisible. */
 .marelle {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 6px;
+  gap: 5px;
   width: 100%;
   max-width: 340px;
   margin-inline: auto;
 }
 
+/* Pendant la montee, le plateau ne repond plus : un appui changerait une
+   reponse deja corrigee. */
+.marelle--en-jeu {
+  pointer-events: none;
+}
+
 /* Le ciel : la demi-lune tracee au bout du parcours. */
 .marelle__ciel {
-  padding: var(--space-3) 0 var(--space-2);
-  border: 2px dashed var(--line);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 52px;
+  padding-bottom: var(--space-2);
+  border: 3px solid var(--craie);
   border-bottom: none;
   border-radius: 999px 999px 0 0;
   color: var(--ink-2);
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.16em;
-  text-align: center;
+  letter-spacing: 0.18em;
 }
 
 .marelle__rangee {
   display: flex;
-  gap: 6px;
+  gap: 5px;
 }
 
 .marelle__rangee > * {
@@ -1286,19 +1299,17 @@ button {
   min-width: 0;
 }
 
-/* Une case. Le pointille evoque la craie ; la case choisie passe en trait
-   plein, pour qu'on voie ou la pierre est posee sans compter sur la seule
-   couleur. */
+/* Une case, tracee d'un trait plein comme a la craie. */
 .marelle__case {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: 68px;
+  min-height: 72px;
   padding: var(--space-4) var(--space-3) var(--space-3);
-  border: 2px dashed var(--line);
-  border-radius: 4px;
+  border: 3px solid var(--craie);
+  border-radius: 3px;
   background: transparent;
   color: var(--ink);
   font: inherit;
@@ -1307,18 +1318,30 @@ button {
 }
 
 .marelle__case--ici {
-  border-style: solid;
   border-color: var(--accent);
   background: var(--accent-soft);
+}
+
+/* Apres correction, la case dit ce qu'elle etait — sans dependre de la seule
+   couleur, puisque le pion s'y ecrase ou la franchit. */
+.marelle__case--juste {
+  border-color: var(--accent);
+  border-style: double;
+  border-width: 5px;
+}
+
+.marelle__case--ratee {
+  border-style: dotted;
 }
 
 /* Le numero a la craie, dans le coin, comme sur un trottoir. */
 .marelle__numero {
   position: absolute;
-  top: 4px;
-  inset-inline-start: 8px;
+  top: 3px;
+  inset-inline-start: 7px;
   color: var(--ink-2);
-  font-size: 11px;
+  font-size: 13px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1327,27 +1350,12 @@ button {
   overflow-wrap: break-word;
 }
 
-/* La pierre. Un disque, pose dans le coin de la case ou l'on est. */
-.marelle__pierre {
-  flex-shrink: 0;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.marelle__pierre--posee {
-  position: absolute;
-  top: 6px;
-  inset-inline-end: 8px;
-}
-
-/* Le bouton d'ecoute reste hors de la case : le mettre dedans ferait sauter
-   sur la case en voulant seulement entendre la proposition. */
+/* Le bouton d'ecoute reste hors de la case : dedans, on sauterait sur la
+   case en voulant seulement entendre la proposition. */
 .marelle__case-ligne {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .marelle__case-ligne > .marelle__case {
@@ -1359,13 +1367,58 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  padding-top: var(--space-2);
-  border-top: 2px solid var(--line);
+  min-height: 30px;
+  border-top: 3px solid var(--craie);
   color: var(--ink-2);
   font-size: 11px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
+}
+
+/* La pierre et le pion sont poses par-dessus le plateau, et deplaces au
+   `transform` : seule cette propriete s'anime sans refaire la mise en page
+   a chaque image. */
+.marelle__pierre,
+.marelle__pion {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.marelle__pierre {
+  width: 16px;
+  height: 16px;
+  border-radius: 50% 45% 55% 50%;
+  background: var(--ink-2);
+}
+
+.marelle__pierre--en-jeu {
+  opacity: 1;
+}
+
+.marelle__pion {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--police-arabe, inherit);
+  font-size: 18px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.marelle__pion--en-jeu {
+  opacity: 1;
+}
+
+.marelle__pion--arrive {
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.marelle__pion--ecrase {
+  background: var(--ink-2);
 }
 
 /* Replis de diagnostic : utiles quand ça ne marche pas, discrets sinon. */

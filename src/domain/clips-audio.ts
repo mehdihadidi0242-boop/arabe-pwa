@@ -188,8 +188,15 @@ export function clipsDesLecons(lecons: readonly Lecon[] = LECONS): Clip[] {
           break;
         }
         case 'qcm': {
-          const bonne = exercice.options[exercice.bonne];
-          if (bonne !== undefined) ajouter(bonne, lecon.id);
+          // Toutes les propositions, pas seulement la bonne.
+          //
+          // N'enregistrer que la bonne avait deux consequences, et la seconde
+          // est grave : les autres cases restaient muettes, et surtout la
+          // case qui parlait **etait** la reponse. Le jeu se resolvait sans
+          // lire une lettre d'arabe. Choisir entre deux formes proches se
+          // fait autant a l'oreille qu'a l'oeil, ce qui suppose de pouvoir
+          // ecouter les deux.
+          for (const option of exercice.options) ajouter(option, lecon.id);
           break;
         }
         case 'ordre':

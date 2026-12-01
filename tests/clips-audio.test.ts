@@ -191,3 +191,34 @@ describe('AVERTISSEMENT_FINALE', () => {
     expect(AVERTISSEMENT_FINALE).toContain('translittération');
   });
 });
+
+describe('propositions des exercices a choix', () => {
+  it('enregistre toutes les propositions, pas seulement la bonne', () => {
+    // Defaut constate : seule la bonne reponse avait un clip. Les autres
+    // cases restaient muettes, et surtout la case qui parlait **etait** la
+    // reponse — la marelle se resolvait sans lire une lettre d'arabe.
+    const noms = new Set(clipsDesLecons().map((c) => c.nom));
+    for (const lecon of LECONS) {
+      for (const exercice of lecon.exercices) {
+        if (exercice.type !== 'qcm') continue;
+        for (const option of exercice.options) {
+          if (!contientArabe(option)) continue;
+          expect(noms.has(nomClip(option))).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('ne laisse aucun exercice a choix ou seule la bonne parle', () => {
+    const noms = new Set(clipsDesLecons().map((c) => c.nom));
+    for (const lecon of LECONS) {
+      for (const exercice of lecon.exercices) {
+        if (exercice.type !== 'qcm') continue;
+        const arabes = exercice.options.filter(contientArabe);
+        if (arabes.length < 2) continue;
+        const parlantes = arabes.filter((o) => noms.has(nomClip(o))).length;
+        expect(parlantes).toBe(arabes.length);
+      }
+    }
+  });
+});

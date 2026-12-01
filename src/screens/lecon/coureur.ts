@@ -26,7 +26,7 @@ import { contientArabe, type Tolerance } from '../../domain/arabe';
 import { formaterIntervalle, intervalleSi } from '../../domain/sm2';
 import type { Card, Note } from '../../domain/types';
 import { petitBoutonEcouter } from '../../ui/bouton-ecouter';
-import { plateauMarelle } from './jeux/marelle';
+import { plateauMarelle, type Plateau } from './jeux/marelle';
 import { champArabe, type ChampArabe } from '../../ui/champ-arabe';
 import { el, remplacer } from '../../ui/dom';
 
@@ -102,6 +102,14 @@ export function monterCoureur(racine: HTMLElement, options: OptionsCoureur): voi
   /** Champ arabe en cours, a detacher avant de redessiner. */
   let champArabeCourant: ChampArabe | null = null;
 
+  /**
+   * Marelle en cours, quand l'exercice est a choix.
+   *
+   * La validation en a besoin : la montee se joue sur le plateau tel qu'il
+   * est a l'ecran, avant que le redessin ne le remplace par la correction.
+   */
+  let marelle: Plateau | null = null;
+
   function reponseVide(): boolean {
     if (typeof reponse === 'string') return reponse.trim() === '';
     if (Array.isArray(reponse)) return reponse.length === 0;
@@ -124,6 +132,11 @@ export function monterCoureur(racine: HTMLElement, options: OptionsCoureur): voi
     if (!exercice || resultat) return;
 
     resultat = corriger(exercice, reponse);
+
+    // La montee se joue avant le redessin : elle a besoin du plateau tel
+    // qu'il est a l'ecran, et le redessin le remplace par la correction.
+    if (marelle) await marelle.jouer(resultat.correct);
+
     bilan.total += 1;
     if (resultat.correct) {
       bilan.justes += 1;
@@ -243,12 +256,17 @@ export function monterCoureur(racine: HTMLElement, options: OptionsCoureur): voi
   }
 
   function zoneReponse(exercice: Exercice): HTMLElement {
+    // Le plateau precedent ne vaut plus rien des qu'on redessine : le garder
+    // ferait jouer la montee sur un element detache du document, donc sans
+    // rien montrer.
+    marelle = null;
+
     switch (exercice.type) {
       case 'qcm':
         // Les propositions ne sont plus cochees dans une liste mais sautees
         // sur une marelle. Meme exercice, meme correction : seule la facon de
         // le poser change, et elle rend l'exercice jouable plutot que subi.
-        return plateauMarelle({
+        marelle = plateauMarelle({
           propositions: exercice.options,
           graine: exercice.id,
           choisie: typeof reponse === 'number' ? reponse : null,
@@ -258,6 +276,7 @@ export function monterCoureur(racine: HTMLElement, options: OptionsCoureur): voi
           },
           ...(options.dire ? { dire: options.dire } : {}),
         });
+        return marelle.element;
 
       case 'ordre':
         return zoneOrdre(exercice.segments, exercice.id);
