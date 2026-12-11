@@ -7,13 +7,12 @@
  */
 
 export const DB_NOM = 'arabe';
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 
 export type NomStore =
   | 'cards'
   | 'phrases'
   | 'audio'
-  | 'sessions'
   | 'sundayPreps'
   | 'progres'
   | 'ateliers'
@@ -24,7 +23,6 @@ export const STORES: readonly NomStore[] = [
   'cards',
   'phrases',
   'audio',
-  'sessions',
   'sundayPreps',
   'progres',
   'ateliers',
@@ -72,6 +70,22 @@ const MIGRATIONS: Record<number, Migration> = {
     if (!db.objectStoreNames.contains('ateliers')) {
       db.createObjectStore('ateliers', { keyPath: 'date' });
     }
+  },
+
+  /**
+   * Abandon de la seance imposee au profit des chapitres qu'on ouvre.
+   *
+   * Le store `sessions` gardait les minutes passees sur chaque bloc d'un
+   * planning — trente minutes le lundi, une heure le dimanche. Ce planning a
+   * disparu : plus rien n'ecrit ici, et le garder laisserait l'export
+   * trimbaler une table morte.
+   *
+   * Les sauvegardes deja exportees contiennent ce tableau. Elles restent
+   * importables : l'import parcourt la liste des stores **actuels** et ignore
+   * ce qu'il ne connait pas. Trois tests le verifient.
+   */
+  3(db) {
+    if (db.objectStoreNames.contains('sessions')) db.deleteObjectStore('sessions');
   },
 };
 

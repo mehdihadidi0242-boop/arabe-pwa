@@ -127,9 +127,7 @@ export interface AudioClip {
 // Seance du jour
 // ------------------------------------------------------------------
 
-export type PlanId = 'semaine' | 'samedi' | 'dimanche';
 
-export type StatutBloc = 'todo' | 'doing' | 'done';
 
 /** Categorie utilisee par l'ecran Suivi pour regrouper les minutes. */
 export type CategorieBloc = 'lecon' | 'revision' | 'voix' | 'atelier';
@@ -141,38 +139,6 @@ export interface Destination {
 }
 
 /** Definition immuable d'un bloc, venue de src/data/plans.ts. */
-export interface DefinitionBloc {
-  key: string;
-  title: string;
-  desc: string;
-  plannedMin: number;
-  cat: CategorieBloc;
-  go: Destination;
-}
-
-/**
- * Etat d'execution d'un bloc.
- *
- * Le temps ecoule n'est jamais decompte par un intervalle : il se deduit de
- * `accumulatedSec` plus, si le bloc tourne, l'ecart entre `startedAt` et
- * maintenant. Le minuteur reste donc exact quand l'onglet passe en
- * arriere-plan, quand l'ecran s'eteint ou apres un rechargement.
- */
-export interface EtatBloc {
-  key: string;
-  status: StatutBloc;
-  /** Secondes cumulees par les segments deja termines. */
-  accumulatedSec: number;
-  /** Debut du segment en cours (epoch ms), ou null si en pause. */
-  startedAt: number | null;
-}
-
-export interface Session {
-  date: ISODate;
-  plan: PlanId;
-  blocks: EtatBloc[];
-}
-
 export interface SundayPrep {
   date: ISODate;
   theme: string;

@@ -25,7 +25,7 @@ import {
   type NomStore,
 } from './db';
 import { ecartJours, jourISO } from '../domain/dates';
-import type { Card, Phrase, Session } from '../domain/types';
+import type { Card, Phrase } from '../domain/types';
 import type { Atelier, ProgresLecon } from './lecons/types';
 
 /** Marqueur de format, pour refuser un fichier qui n'est pas des notres. */
@@ -202,7 +202,6 @@ const CLES: Record<NomStore, string> = {
   cards: 'id',
   phrases: 'id',
   audio: 'id',
-  sessions: 'date',
   sundayPreps: 'date',
   progres: 'leconId',
   ateliers: 'date',
@@ -229,7 +228,6 @@ const PREFERER_IMPORTE: Record<NomStore, (existant: never, importe: never) => bo
   },
 
   // Plus de temps passe sur une seance, plus elle est avancee.
-  sessions: (a: Session, b: Session) => secondesSeance(b) > secondesSeance(a),
 
   // Une lecon terminee l'emporte sur une lecon en cours, puis le nombre de
   // passages.
@@ -257,10 +255,6 @@ const PREFERER_IMPORTE: Record<NomStore, (existant: never, importe: never) => bo
 
 function derniereRevision(carte: Card): string {
   return carte.history[carte.history.length - 1]?.at ?? '';
-}
-
-function secondesSeance(seance: Session): number {
-  return seance.blocks.reduce((total, bloc) => total + bloc.accumulatedSec, 0);
 }
 
 function remplissagePrep(prep: { checked?: string[]; fatherNotes?: string }): number {
@@ -401,7 +395,6 @@ export const LIBELLES_STORES: Record<NomStore, string> = {
   cards: 'Cartes de révision',
   phrases: 'Phrases de darija',
   audio: 'Enregistrements',
-  sessions: 'Séances',
   sundayPreps: 'Préparations du dimanche',
   progres: 'Progression des leçons',
   ateliers: 'Textes d’atelier',

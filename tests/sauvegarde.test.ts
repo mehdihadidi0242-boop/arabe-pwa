@@ -32,7 +32,6 @@ const STORES_A_VIDER = [
   'cards',
   'phrases',
   'audio',
-  'sessions',
   'sundayPreps',
   'progres',
   'ateliers',
@@ -115,11 +114,6 @@ describe('aller-retour complet', () => {
   it('restitue exactement le meme etat sur une base vierge', async () => {
     await ecrirePlusieurs('phrases', [phrase('p1'), phrase('p2', { status: 'sais' })]);
     await ecrirePlusieurs('cards', [carte('exercice:pn-1', 3), carte('phrase:p1', 1)]);
-    await ecrire('sessions', {
-      date: '2026-09-21',
-      plan: 'semaine',
-      blocks: [{ key: 'lecon', status: 'done', accumulatedSec: 600, startedAt: null }],
-    });
     await ecrire('ateliers', {
       date: '2026-09-21',
       consigne: 'Écris cinq phrases',
@@ -130,7 +124,6 @@ describe('aller-retour complet', () => {
     const avant = {
       phrases: await tout('phrases'),
       cards: await tout('cards'),
-      sessions: await tout('sessions'),
       ateliers: await tout('ateliers'),
     };
 
@@ -145,7 +138,6 @@ describe('aller-retour complet', () => {
 
     expect(await tout('phrases')).toEqual(avant.phrases);
     expect(await tout('cards')).toEqual(avant.cards);
-    expect(await tout('sessions')).toEqual(avant.sessions);
     expect(await tout('ateliers')).toEqual(avant.ateliers);
   });
 
@@ -306,25 +298,6 @@ describe('regles de fusion', () => {
     expect((await lire<Card>('cards', 'exercice:pn-1'))?.history).toHaveLength(4);
   });
 
-  it('garde la seance ou l’on a travaille le plus longtemps', async () => {
-    const seance = (secondes: number) => ({
-      date: '2026-09-21',
-      plan: 'semaine',
-      blocks: [{ key: 'lecon', status: 'doing', accumulatedSec: secondes, startedAt: null }],
-    });
-    await ecrire('sessions', seance(600));
-
-    const fichier = JSON.stringify({
-      format: FORMAT,
-      version: 1,
-      donnees: { sessions: [seance(120)] },
-    });
-    await appliquerImport(await preparerImport(analyser(fichier)));
-
-    const relue = await lire<{ blocks: { accumulatedSec: number }[] }>('sessions', '2026-09-21');
-    expect(relue?.blocks[0]?.accumulatedSec).toBe(600);
-  });
-
   it('garde une lecon terminee face a une lecon en cours', async () => {
     const progres = (terminee: boolean, passages: number) => ({
       leconId: 'phrase-nominale',
@@ -464,5 +437,55 @@ describe('rappel d’export', () => {
     await marquerExport('2026-09-22');
     expect(await exportEnRetard('2026-09-28')).toBe(false);
     expect(await exportEnRetard('2026-09-29')).toBe(true);
+  });
+});
+
+describe('sauvegarde d’avant le retrait des seances', () => {
+  /**
+   * Un fichier exporte quand le planning du jour existait encore contient un
+   * tableau `sessions`. Le magasin a disparu avec lui ; l'import doit
+   * continuer de marcher, en ignorant simplement cette cle.
+   *
+   * C'est la seule raison pour laquelle le retrait a ete differe d'un pas :
+   * casser la restauration d'une sauvegarde deja faite aurait ete pire que
+   * de garder du code mort.
+   */
+  const ancienne = () => ({
+    format: FORMAT,
+    version: VERSION_FORMAT,
+    schemaVersion: 2,
+    exporteLe: '2026-11-30T10:00:00.000Z',
+    avecAudio: false,
+    donnees: {
+      cards: [carte('exercice:pn-1', 3)],
+      phrases: [phrase('p1')],
+      // Le magasin qui n'existe plus.
+      sessions: [
+        {
+          date: '2026-09-21',
+          plan: 'semaine',
+          blocks: [{ key: 'lecon', status: 'done', accumulatedSec: 600, startedAt: null }],
+        },
+      ],
+    },
+  });
+
+  it('s’analyse sans erreur', () => {
+    expect(() => analyser(JSON.stringify(ancienne()))).not.toThrow();
+  });
+
+  it('s’importe sans erreur, et restitue le reste', async () => {
+    const plan = await preparerImport(analyser(JSON.stringify(ancienne())));
+    await appliquerImport(plan);
+
+    expect(await compter('cards')).toBe(1);
+    expect(await compter('phrases')).toBe(1);
+  });
+
+  it('ne compte pas les seances dans l’apercu', async () => {
+    // Annoncer « 1 séance importée » pour une donnee qu'on jette serait
+    // mentir a quelqu'un qui relit son apercu avant de confirmer.
+    const plan = await preparerImport(analyser(JSON.stringify(ancienne())));
+    expect(Object.keys(plan.apercu)).not.toContain('sessions');
   });
 });
