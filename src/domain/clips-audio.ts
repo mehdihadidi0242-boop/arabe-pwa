@@ -99,9 +99,26 @@ export function normaliserPourClip(texte: string): string {
   return texte.normalize('NFC').replace(/\s+/gu, ' ').trim();
 }
 
-/** Vrai si le texte contient de l'arabe, et vaut donc d'etre prononce. */
+/** Vrai si le texte contient de l'arabe. */
 export function contientArabe(texte: string): boolean {
   return /[؀-ۿ]/u.test(texte);
+}
+
+/**
+ * Vrai si le texte contient au moins une **lettre** arabe.
+ *
+ * Plus exigeant que `contientArabe`, qui accepte tout le bloc Unicode —
+ * signes de voyelle, tatweel et chiffres indo-arabes compris. Un texte qui
+ * n'a que cela n'est pas prononçable : « ـَ ـِ ـُ » est une liste de signes,
+ * et « ٢ ٥ ٩ » serait lu comme le nombre deux cent cinquante-neuf.
+ *
+ * Mesure faite sur le programme : huit clips tombaient dans ce cas, dont
+ * trois dataient d'avant le bloc debutant.
+ */
+export function contientLettreArabe(texte: string): boolean {
+  // Les lettres, en laissant de cote le tatweel (U+0640), les diacritiques
+  // (U+064B–U+065F) et les chiffres (U+0660–U+0669).
+  return /[ء-ؿف-يٮ-ۓۺ-ۿ]/u.test(texte);
 }
 
 /** Tanwin damma, la finale du nominatif indefini. */
@@ -158,7 +175,9 @@ export function clipsDesLecons(lecons: readonly Lecon[] = LECONS): Clip[] {
 
   const ajouter = (brut: string, lecon: string): void => {
     const texte = normaliserPourClip(brut);
-    if (texte === '' || !contientArabe(texte)) return;
+    // Il faut une vraie lettre : un texte fait de seuls signes de voyelle ou
+    // de chiffres produirait un enregistrement qui ne veut rien dire.
+    if (texte === '' || !contientLettreArabe(texte)) return;
     // Un enonce a trou se lirait « ___ » : il n'a de sens qu'ecrit.
     if (texte.includes(MARQUE_TROU)) return;
 

@@ -10,7 +10,7 @@ import type { Lecon } from './types';
 
 export const formesDerivees: Lecon = {
   id: 'formes-derivees',
-  ordre: 8,
+  ordre: 13,
   titre: 'Les formes dérivées',
   titreAr: 'الْأَوْزَان',
   resume:

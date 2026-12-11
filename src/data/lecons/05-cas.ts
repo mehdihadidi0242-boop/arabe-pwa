@@ -11,7 +11,7 @@ import type { Lecon } from './types';
 
 export const cas: Lecon = {
   id: 'cas',
-  ordre: 5,
+  ordre: 10,
   titre: 'Les trois cas',
   titreAr: 'الْإِعْرَاب',
   resume:

@@ -10,7 +10,7 @@ import type { Lecon } from './types';
 
 export const accompli: Lecon = {
   id: 'accompli',
-  ordre: 3,
+  ordre: 8,
   titre: "L'accompli",
   titreAr: 'الْمَاضِي',
   resume:

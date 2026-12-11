@@ -6,6 +6,7 @@ import {
   cheminClip,
   clipsDesLecons,
   contientArabe,
+  contientLettreArabe,
   empreinte,
   EXTENSION_CLIP,
   finaleMalPrononcee,
@@ -202,7 +203,9 @@ describe('propositions des exercices a choix', () => {
       for (const exercice of lecon.exercices) {
         if (exercice.type !== 'qcm') continue;
         for (const option of exercice.options) {
-          if (!contientArabe(option)) continue;
+          // Meme critere que le generateur : une option faite de seuls
+          // signes ou chiffres n'a volontairement pas d'enregistrement.
+          if (!contientLettreArabe(option)) continue;
           expect(noms.has(nomClip(option))).toBe(true);
         }
       }
@@ -214,11 +217,56 @@ describe('propositions des exercices a choix', () => {
     for (const lecon of LECONS) {
       for (const exercice of lecon.exercices) {
         if (exercice.type !== 'qcm') continue;
-        const arabes = exercice.options.filter(contientArabe);
+        const arabes = exercice.options.filter(contientLettreArabe);
         if (arabes.length < 2) continue;
         const parlantes = arabes.filter((o) => noms.has(nomClip(o))).length;
         expect(parlantes).toBe(arabes.length);
       }
+    }
+  });
+});
+
+describe('contientLettreArabe', () => {
+  it('accepte un mot, meme d’une seule lettre', () => {
+    expect(contientLettreArabe('ب')).toBe(true);
+    expect(contientLettreArabe('كِتَاب')).toBe(true);
+  });
+
+  it('refuse les signes de voyelle seuls', () => {
+    // « ـَ ـِ ـُ » est une liste de signes : la faire prononcer n’a pas de sens.
+    expect(contientLettreArabe('ـَ ـِ ـُ')).toBe(false);
+    expect(contientLettreArabe('ـْ')).toBe(false);
+  });
+
+  it('refuse les chiffres indo-arabes seuls', () => {
+    // « ٢ ٥ ٩ » serait lu « deux cent cinquante-neuf », ce qui est faux.
+    expect(contientLettreArabe('٥')).toBe(false);
+    expect(contientLettreArabe('٢ ٥ ٩')).toBe(false);
+  });
+
+  it('refuse le francais et la translitteration', () => {
+    expect(contientLettreArabe('khamsa')).toBe(false);
+    expect(contientLettreArabe('De gauche à droite')).toBe(false);
+  });
+
+  it('est plus exigeant que contientArabe', () => {
+    expect(contientArabe('٥')).toBe(true);
+    expect(contientLettreArabe('٥')).toBe(false);
+  });
+});
+
+describe('pack et bloc debutant', () => {
+  it('ne retient aucun clip sans lettre arabe', () => {
+    for (const clip of clipsDesLecons()) {
+      expect(contientLettreArabe(clip.texte), clip.texte).toBe(true);
+    }
+  });
+
+  it('enregistre les noms de lettres a lire a voix haute', () => {
+    // Un debutant doit pouvoir entendre le nom d’une lettre avant de la lire.
+    const noms = new Set(clipsDesLecons().map((c) => c.nom));
+    for (const mot of ['بَاء', 'جِيم', 'سِين']) {
+      expect(noms.has(nomClip(mot)), mot).toBe(true);
     }
   });
 });

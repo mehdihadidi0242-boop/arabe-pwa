@@ -32,8 +32,28 @@ describe('structure du programme', () => {
   });
 
   it('retrouve une lecon par son identifiant', () => {
-    expect(leconParId('phrase-nominale')?.ordre).toBe(1);
+    // On verifie la recherche, pas le rang : celui-ci a change le jour ou le
+    // bloc debutant a pris les premieres places, et un test qui le fige
+    // casserait a chaque reorganisation du programme sans rien prouver.
+    expect(leconParId('phrase-nominale')?.id).toBe('phrase-nominale');
     expect(leconParId('inconnue')).toBeUndefined();
+  });
+
+  it('commence par l’alphabet, et non par la grammaire', () => {
+    // L'application supposait partout qu'on savait deja lire : quelqu'un de
+    // niveau zero ne pouvait rien en faire.
+    const premiere = [...LECONS].sort((a, b) => a.ordre - b.ordre)[0];
+    expect(premiere?.id).toBe('alphabet-1');
+  });
+
+  it('place tout le bloc debutant avant la grammaire', () => {
+    const debutant = ['alphabet-1', 'alphabet-2', 'voyelles', 'pronoms', 'nombres'];
+    const premierDeGrammaire = leconParId('phrase-nominale')?.ordre ?? 0;
+    for (const id of debutant) {
+      const lecon = leconParId(id);
+      expect(lecon, id).toBeDefined();
+      expect(lecon?.ordre ?? 99, id).toBeLessThan(premierDeGrammaire);
+    }
   });
 });
 

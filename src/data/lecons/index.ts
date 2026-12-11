@@ -6,6 +6,11 @@
  * consiste a ecrire son fichier et a l'inscrire ici.
  */
 
+import { alphabet1 } from './00-alphabet-1';
+import { alphabet2 } from './00b-alphabet-2';
+import { voyelles } from './00c-voyelles';
+import { pronoms } from './00d-pronoms';
+import { nombres } from './00e-nombres';
 import { phraseNominale } from './01-phrase-nominale';
 import { adjectif } from './02-adjectif';
 import { accompli } from './03-accompli';
@@ -18,6 +23,15 @@ import type { Exercice } from '../../domain/exercices';
 import type { Lecon } from './types';
 
 export const LECONS: readonly Lecon[] = [
+  // Bloc debutant. Tout ce qui suit supposait qu'on savait deja lire
+  // l'arabe : c'etait un trou, signale par quelqu'un qui voulait faire
+  // essayer l'application a un ami de niveau zero.
+  alphabet1,
+  alphabet2,
+  voyelles,
+  pronoms,
+  nombres,
+  // Grammaire.
   phraseNominale,
   adjectif,
   accompli,
