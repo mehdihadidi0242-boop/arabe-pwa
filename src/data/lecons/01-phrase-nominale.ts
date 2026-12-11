@@ -11,7 +11,7 @@ import type { Lecon } from './types';
 
 export const phraseNominale: Lecon = {
   id: 'phrase-nominale',
-  ordre: 6,
+  ordre: 7,
   niveau: 'A1',
   chapitre: 'phrase',
   titre: 'La phrase nominale',

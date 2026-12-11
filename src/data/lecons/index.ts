@@ -11,6 +11,9 @@ import { alphabet2 } from './00b-alphabet-2';
 import { voyelles } from './00c-voyelles';
 import { pronoms } from './00d-pronoms';
 import { nombres } from './00e-nombres';
+import { demonstratifs } from './00f-demonstratifs';
+import { interrogation } from './00g-interrogation';
+import { phraseVerbale } from './00h-phrase-verbale';
 import { phraseNominale } from './01-phrase-nominale';
 import { adjectif } from './02-adjectif';
 import { accompli } from './03-accompli';
@@ -31,11 +34,14 @@ export const LECONS: readonly Lecon[] = [
   voyelles,
   pronoms,
   nombres,
+  demonstratifs,
   // Grammaire.
   phraseNominale,
   adjectif,
+  interrogation,
   accompli,
   inaccompli,
+  phraseVerbale,
   cas,
   annexion,
   connecteurs,
