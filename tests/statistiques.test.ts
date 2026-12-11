@@ -11,6 +11,7 @@ import {
   semaine,
   semaineDe,
   serie,
+  serieDeRevisions,
 } from '../src/domain/statistiques';
 import type { Card, Session } from '../src/domain/types';
 
@@ -291,5 +292,65 @@ describe('jours ecoules', () => {
   it('compte l’ecart entre deux dates', () => {
     expect(joursDepuis(LUNDI, MERCREDI)).toBe(2);
     expect(joursDepuis(LUNDI, LUNDI)).toBe(0);
+  });
+});
+
+describe('serie derivee des revisions', () => {
+  const carte = (jours: string[]): Card => ({
+    id: 'c',
+    kind: 'exercice',
+    refId: 'e',
+    reps: jours.length,
+    ef: 2.5,
+    interval: 1,
+    due: '2026-01-01',
+    lapses: 0,
+    history: jours.map((j) => ({ at: `${j}T18:00:00.000Z`, grade: 'good' as const, interval: 1 })),
+  });
+
+  it('compte les jours consecutifs en remontant depuis aujourd’hui', () => {
+    const c = carte(['2026-03-10', '2026-03-11', '2026-03-12']);
+    expect(serieDeRevisions([c], '2026-03-12')).toBe(3);
+  });
+
+  it('ne casse pas la serie quand rien n’a encore ete fait aujourd’hui', () => {
+    // Sinon la serie tomberait a zero chaque matin au reveil.
+    const c = carte(['2026-03-10', '2026-03-11']);
+    expect(serieDeRevisions([c], '2026-03-12')).toBe(2);
+  });
+
+  it('s’arrete au premier jour manque', () => {
+    const c = carte(['2026-03-08', '2026-03-10', '2026-03-11']);
+    expect(serieDeRevisions([c], '2026-03-11')).toBe(2);
+  });
+
+  it('rend zero sans aucune revision', () => {
+    expect(serieDeRevisions([], '2026-03-11')).toBe(0);
+  });
+
+  it('rend zero quand la derniere revision est trop ancienne', () => {
+    const c = carte(['2026-03-01']);
+    expect(serieDeRevisions([c], '2026-03-11')).toBe(0);
+  });
+
+  it('ne compte qu’une fois plusieurs revisions du meme jour', () => {
+    const c = carte(['2026-03-11', '2026-03-11', '2026-03-11']);
+    expect(serieDeRevisions([c], '2026-03-11')).toBe(1);
+  });
+
+  it('rassemble les jours de plusieurs cartes', () => {
+    const a = carte(['2026-03-10']);
+    const b = carte(['2026-03-11']);
+    expect(serieDeRevisions([a, b], '2026-03-11')).toBe(2);
+  });
+
+  it('ignore une date d’historique illisible', () => {
+    const c = carte(['2026-03-11']);
+    const abime: Card = {
+      ...c,
+      history: [...c.history, { at: 'pas-une-date', grade: 'good', interval: 1 }],
+    };
+    expect(() => serieDeRevisions([abime], '2026-03-11')).not.toThrow();
+    expect(serieDeRevisions([abime], '2026-03-11')).toBe(1);
   });
 });

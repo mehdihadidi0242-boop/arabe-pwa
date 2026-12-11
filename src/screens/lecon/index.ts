@@ -34,7 +34,7 @@ function normaliserVue(vue: string | null): VueLecon {
   return VUES.some((v) => v.id === vue) ? (vue as VueLecon) : 'jour';
 }
 
-export function ecranLecon(vueDemandee: string | null): Ecran {
+export function ecranLecon(vueDemandee: string | null, leconDemandee: string | null = null): Ecran {
   const vue = normaliserVue(vueDemandee);
 
   const ctx: ContexteLecon = {
@@ -56,7 +56,10 @@ export function ecranLecon(vueDemandee: string | null): Ecran {
 
       switch (vue) {
         case 'jour':
-          await vueJour(corps, ctx);
+          // L'identifiant vient de l'URL : ouvrir une lecon depuis un chapitre
+          // doit rester une adresse a part entiere, pour que le bouton retour
+          // du telephone y revienne.
+          await vueJour(corps, ctx, leconDemandee);
           return;
         case 'revision':
           await vueRevision(corps, ctx);

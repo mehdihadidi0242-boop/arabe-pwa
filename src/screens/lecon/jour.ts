@@ -12,7 +12,7 @@ import {
   progresDe,
   terminerLecon,
 } from '../../data/progres';
-import { PROGRAMME } from '../../data/lecons/index';
+import { leconParId, PROGRAMME } from '../../data/lecons/index';
 import type { Exemple, Lecon, Section } from '../../data/lecons/types';
 import { afficherBandeau } from '../../ui/bandeau';
 import { petitBoutonEcouter } from '../../ui/bouton-ecouter';
@@ -23,14 +23,22 @@ import { messageVide } from '../darija/commun';
 
 type Etape = 'matiere' | 'exercices' | 'bilan' | 'programme';
 
-export async function vueJour(racine: HTMLElement, ctx: ContexteLecon): Promise<void> {
-  const proposee = await leconDuJour();
+export async function vueJour(
+  racine: HTMLElement,
+  ctx: ContexteLecon,
+  leconDemandee: string | null = null,
+): Promise<void> {
+  // Une lecon nommee dans l'URL l'emporte : c'est le chemin qu'emprunte un
+  // chapitre ouvert depuis le programme. A defaut, l'application propose la
+  // premiere lecon dont les exercices ne sont pas tous abordes.
+  const demandee = leconDemandee ? leconParId(leconDemandee) : undefined;
+  const proposee = demandee ?? (await leconDuJour());
   if (!proposee) {
     remplacer(racine, messageVide('Aucune leçon disponible.'));
     return;
   }
 
-  /** Lecon affichee : celle que l'application propose, ou celle qu'on a choisie. */
+  /** Lecon affichee : celle de l'URL, celle qu'on propose, ou celle qu'on choisit. */
   let lecon = proposee;
   let etape: Etape = 'matiere';
   let bilan: BilanCoureur | null = null;

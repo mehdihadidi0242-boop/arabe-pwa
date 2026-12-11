@@ -7,32 +7,54 @@
  * du service worker.
  */
 
-export type Onglet = 'aujourdhui' | 'lecon' | 'darija' | 'suivi' | 'apropos';
+export type Onglet = 'programme' | 'lecon' | 'darija' | 'suivi' | 'apropos';
 
 export interface Route {
   onglet: Onglet;
   vue: string | null;
+  /**
+   * Troisieme segment, quand la vue vise un objet precis — l'identifiant
+   * d'une lecon, par exemple.
+   *
+   * Il est dans l'URL et non dans une variable de module pour que le bouton
+   * « retour » du telephone revienne a la lecon precedente et non a une page
+   * qui aurait change sous les doigts.
+   */
+  parametre: string | null;
 }
 
-const ONGLETS: readonly Onglet[] = ['aujourdhui', 'lecon', 'darija', 'suivi', 'apropos'];
+const ONGLETS: readonly Onglet[] = ['programme', 'lecon', 'darija', 'suivi', 'apropos'];
 
 const CLE_DERNIER_ONGLET = 'arabe.onglet';
 
-export const ROUTE_PAR_DEFAUT: Route = { onglet: 'aujourdhui', vue: null };
+export const ROUTE_PAR_DEFAUT: Route = { onglet: 'programme', vue: null, parametre: null };
 
-/** Analyse un fragment d'URL. Tout fragment inconnu retombe sur Aujourd'hui. */
+/**
+ * Analyse un fragment d'URL. Tout fragment inconnu retombe sur le programme.
+ *
+ * Un fragment « #/aujourdhui » enregistre avant la disparition de cet onglet
+ * retombe donc lui aussi sur le programme, sans erreur.
+ */
 export function analyser(fragment: string): Route {
   const nettoye = fragment.replace(/^#\/?/, '');
   if (nettoye === '') return ROUTE_PAR_DEFAUT;
 
-  const [onglet, vue] = nettoye.split('/');
+  const [onglet, vue, parametre] = nettoye.split('/');
   if (!onglet || !ONGLETS.includes(onglet as Onglet)) return ROUTE_PAR_DEFAUT;
-  return { onglet: onglet as Onglet, vue: vue ?? null };
+  return {
+    onglet: onglet as Onglet,
+    vue: vue ?? null,
+    parametre: parametre ? decodeURIComponent(parametre) : null,
+  };
 }
 
 /** Fragment correspondant a une route. */
 export function versFragment(route: Route): string {
-  return route.vue ? `#/${route.onglet}/${route.vue}` : `#/${route.onglet}`;
+  if (!route.vue) return `#/${route.onglet}`;
+  const base = `#/${route.onglet}/${route.vue}`;
+  // Un identifiant de lecon n'a rien d'exotique, mais rien ne garantit qu'un
+  // futur parametre n'aura pas d'espace ou d'accent.
+  return route.parametre ? `${base}/${encodeURIComponent(route.parametre)}` : base;
 }
 
 /** Route courante d'apres l'URL. */
@@ -41,8 +63,12 @@ export function routeCourante(): Route {
 }
 
 /** Navigue (ajoute une entree a l'historique). */
-export function naviguer(onglet: Onglet, vue: string | null = null): void {
-  const fragment = versFragment({ onglet, vue });
+export function naviguer(
+  onglet: Onglet,
+  vue: string | null = null,
+  parametre: string | null = null,
+): void {
+  const fragment = versFragment({ onglet, vue, parametre });
   if (location.hash === fragment) return;
   location.hash = fragment;
 }
@@ -63,7 +89,7 @@ export function memoriserOnglet(onglet: Onglet): void {
   }
 }
 
-/** Dernier onglet visite, ou Aujourd'hui. */
+/** Dernier onglet visite, ou le programme. */
 export function dernierOnglet(): Onglet {
   try {
     const valeur = localStorage.getItem(CLE_DERNIER_ONGLET);
@@ -71,5 +97,5 @@ export function dernierOnglet(): Onglet {
   } catch {
     /* stockage indisponible */
   }
-  return 'aujourdhui';
+  return 'programme';
 }

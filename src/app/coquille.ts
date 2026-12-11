@@ -8,7 +8,7 @@
  * des horodatages au retour).
  */
 
-import { ecranAujourdhui } from '../screens/aujourdhui';
+import { ecranProgramme } from '../screens/programme';
 import { ecranAPropos } from '../screens/apropos';
 import { ecranDarija } from '../screens/darija/index';
 import { ecranLecon } from '../screens/lecon/index';
@@ -50,7 +50,7 @@ interface DefinitionOnglet {
 }
 
 const ONGLETS: DefinitionOnglet[] = [
-  { id: 'aujourdhui', libelle: "Aujourd'hui", icone: ICONES.aujourdhui ?? [] },
+  { id: 'programme', libelle: 'Programme', icone: ICONES.aujourdhui ?? [] },
   { id: 'lecon', libelle: 'Leçon', icone: ICONES.lecon ?? [] },
   { id: 'darija', libelle: 'Darija', icone: ICONES.darija ?? [] },
   { id: 'suivi', libelle: 'Suivi', icone: ICONES.suivi ?? [] },
@@ -59,10 +59,10 @@ const ONGLETS: DefinitionOnglet[] = [
 /** Fabrique l'ecran correspondant a une route. */
 function ecranPour(route: Route): Ecran {
   switch (route.onglet) {
-    case 'aujourdhui':
-      return ecranAujourdhui();
+    case 'programme':
+      return ecranProgramme();
     case 'lecon':
-      return ecranLecon(route.vue);
+      return ecranLecon(route.vue, route.parametre);
     case 'darija':
       return ecranDarija(route.vue);
     case 'suivi':

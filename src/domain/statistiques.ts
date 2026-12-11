@@ -148,6 +148,50 @@ function planDe(date: ISODate) {
   return jour === 0 ? 'dimanche' : jour === 6 ? 'samedi' : 'semaine';
 }
 
+/**
+ * Jours ou un exercice a ete revu, d'apres l'historique des cartes.
+ *
+ * Remplace le comptage par seance : les seances du jour ont disparu avec le
+ * planning impose, et plus rien n'enregistre de minutes. L'historique des
+ * cartes, lui, est ecrit a chaque reponse et ne depend d'aucun horaire.
+ *
+ * La date est prise en heure **locale** : une revision du soir ne doit pas
+ * compter pour le lendemain parce que l'heure universelle a change de jour.
+ */
+export function joursTravailles(cartes: readonly Card[]): Set<ISODate> {
+  const jours = new Set<ISODate>();
+  for (const carte of cartes) {
+    for (const revision of carte.history) {
+      const quand = new Date(revision.at);
+      if (!Number.isNaN(quand.getTime())) jours.add(jourISO(quand));
+    }
+  }
+  return jours;
+}
+
+/**
+ * Nombre de jours consecutifs travailles, en remontant depuis aujourd'hui.
+ *
+ * Le jour en cours ne casse pas la serie tant qu'il n'est pas fini : si rien
+ * n'a encore ete fait aujourd'hui, on repart d'hier. Sans cela, la serie
+ * tomberait a zero chaque matin au reveil.
+ */
+export function serieDeRevisions(
+  cartes: readonly Card[],
+  aujourdhui: ISODate = jourISO(),
+): number {
+  const travailles = joursTravailles(cartes);
+
+  let jour = travailles.has(aujourdhui) ? aujourdhui : ajouterJours(aujourdhui, -1);
+  let compte = 0;
+
+  while (travailles.has(jour)) {
+    compte += 1;
+    jour = ajouterJours(jour, -1);
+  }
+  return compte;
+}
+
 export interface Progression {
   /** Exercices dont l'intervalle a depasse le seuil d'acquisition. */
   acquis: number;

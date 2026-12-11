@@ -1246,6 +1246,94 @@ button {
   color: var(--ink-2);
 }
 
+/* Index des chapitres. Il remplace la seance du jour : on ouvre ce qu'on
+   veut, quand on veut, et le niveau sert de reperage plutot que de barriere.
+   Rien n'est verrouille — un debutant qui veut voir les verbes le peut. */
+.niveau {
+  margin-bottom: var(--space-6);
+}
+
+.niveau__entete {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+/* L'etiquette de niveau est empruntee au CECRL : « A1 » veut dire quelque
+   chose hors de cette application, ce qu'une echelle maison n'aurait pas. */
+.niveau__etiquette {
+  padding: 2px 10px;
+  border-radius: var(--r-pilule);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.niveau__promesse {
+  margin: 0 0 var(--space-3);
+}
+
+.chapitre {
+  margin-bottom: var(--space-3);
+}
+
+.chapitre__titre {
+  margin: 0 0 var(--space-1);
+  font-family: var(--police-titre);
+  font-size: 19px;
+}
+
+.chapitre__lecons {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chapitre__lecons > li + li {
+  margin-top: var(--space-2);
+}
+
+/* Une lecon se touche en entier : la cible fait toute la largeur, et non le
+   seul titre. Sur un telephone, viser un mot est penible. */
+.chapitre__lecon {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--cible);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-12);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.chapitre__lecon:hover {
+  border-color: var(--accent);
+}
+
+.chapitre__lecon-texte {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.chapitre__lecon-titre {
+  font-weight: 600;
+}
+
+.chapitre__lecon .pastille {
+  flex-shrink: 0;
+}
+
 /* Marelle : les exercices a choix, dessines a la craie.
 
    Le modele est une vraie marelle de trottoir : traits **pleins** et clairs,
