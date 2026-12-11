@@ -51,6 +51,7 @@ export type Chapitre =
   | 'premiers-mots'
   | 'phrase'
   | 'verbe'
+  | 'nombre'
   | 'cas-et-liens'
   | 'construction';
 

@@ -10,7 +10,7 @@ import type { Lecon } from './types';
 
 export const annexion: Lecon = {
   id: 'annexion',
-  ordre: 14,
+  ordre: 17,
   niveau: 'A2',
   chapitre: 'cas-et-liens',
   titre: "L'annexion",

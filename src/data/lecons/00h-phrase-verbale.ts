@@ -14,7 +14,7 @@ import type { Lecon } from './types';
 
 export const phraseVerbale: Lecon = {
   id: 'phrase-verbale',
-  ordre: 12,
+  ordre: 13,
   niveau: 'A2',
   chapitre: 'verbe',
   titre: 'La phrase verbale',

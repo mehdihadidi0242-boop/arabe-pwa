@@ -14,6 +14,9 @@ import { nombres } from './00e-nombres';
 import { demonstratifs } from './00f-demonstratifs';
 import { interrogation } from './00g-interrogation';
 import { phraseVerbale } from './00h-phrase-verbale';
+import { pluriel } from './00i-pluriel';
+import { duel } from './00j-duel';
+import { imperatif } from './00k-imperatif';
 import { phraseNominale } from './01-phrase-nominale';
 import { adjectif } from './02-adjectif';
 import { accompli } from './03-accompli';
@@ -41,7 +44,10 @@ export const LECONS: readonly Lecon[] = [
   interrogation,
   accompli,
   inaccompli,
+  imperatif,
   phraseVerbale,
+  pluriel,
+  duel,
   cas,
   annexion,
   connecteurs,
@@ -114,6 +120,11 @@ export const CHAPITRES: readonly {
     id: 'verbe',
     titre: 'Le verbe',
     resume: 'Le passé et le présent, et la façon dont l’arabe les construit.',
+  },
+  {
+    id: 'nombre',
+    titre: 'Un, deux, plusieurs',
+    resume: 'Le pluriel — brisé le plus souvent — et la forme réservée à exactement deux.',
   },
   {
     id: 'cas-et-liens',

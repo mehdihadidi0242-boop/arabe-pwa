@@ -11,7 +11,7 @@ import type { Lecon } from './types';
 
 export const connecteurs: Lecon = {
   id: 'connecteurs',
-  ordre: 15,
+  ordre: 18,
   niveau: 'A2',
   chapitre: 'construction',
   titre: 'Les connecteurs logiques',
