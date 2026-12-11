@@ -12,6 +12,8 @@ import type { Lecon } from './types';
 export const inaccompli: Lecon = {
   id: 'inaccompli',
   ordre: 9,
+  niveau: 'A2',
+  chapitre: 'verbe',
   titre: "L'inaccompli",
   titreAr: 'الْمُضَارِع',
   resume:

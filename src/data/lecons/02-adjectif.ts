@@ -12,6 +12,8 @@ import type { Lecon } from './types';
 export const adjectif: Lecon = {
   id: 'adjectif',
   ordre: 7,
+  niveau: 'A1',
+  chapitre: 'phrase',
   titre: "L'adjectif et son accord",
   titreAr: 'النَّعْت',
   resume:

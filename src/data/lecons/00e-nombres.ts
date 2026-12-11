@@ -16,6 +16,8 @@ import type { Lecon } from './types';
 export const nombres: Lecon = {
   id: 'nombres',
   ordre: 5,
+  niveau: 'A1',
+  chapitre: 'premiers-mots',
   titre: 'Les chiffres et les nombres',
   titreAr: 'الأَرْقَام',
   resume:

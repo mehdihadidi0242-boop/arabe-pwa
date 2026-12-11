@@ -7,7 +7,16 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { LECONS, exerciceParId, leconParId, PROGRAMME, tousLesExercices } from '../src/data/lecons/index';
+import {
+  CHAPITRES,
+  LECONS,
+  exerciceParId,
+  leconParId,
+  leconsDuChapitre,
+  niveauxDuProgramme,
+  PROGRAMME,
+  tousLesExercices,
+} from '../src/data/lecons/index';
 import { corriger } from '../src/domain/exercices';
 import { contientArabe } from '../src/domain/arabe';
 
@@ -225,5 +234,53 @@ describe('lecture a voix haute et ateliers', () => {
         }
       }
     }
+  });
+});
+
+describe('chapitres et niveaux', () => {
+  it('range chaque lecon dans un chapitre annonce', () => {
+    const connus = new Set(CHAPITRES.map((c) => c.id));
+    for (const lecon of LECONS) expect(connus.has(lecon.chapitre), lecon.id).toBe(true);
+  });
+
+  it('ne laisse aucun chapitre vide', () => {
+    // Un chapitre annonce mais sans lecon serait une promesse en l'air.
+    for (const chapitre of CHAPITRES) {
+      expect(leconsDuChapitre(chapitre.id).length, chapitre.id).toBeGreaterThan(0);
+    }
+  });
+
+  it('donne un seul niveau par chapitre', () => {
+    // Un chapitre a cheval sur deux niveaux ne pourrait pas s'afficher sous
+    // l'un d'eux sans mentir sur l'autre.
+    for (const chapitre of CHAPITRES) {
+      const niveaux = new Set(leconsDuChapitre(chapitre.id).map((l) => l.niveau));
+      expect(niveaux.size, chapitre.id).toBe(1);
+    }
+  });
+
+  it('garde les lecons d’un chapitre consecutives dans le programme', () => {
+    // Sinon « chapitre suivant » et « lecon suivante » se contrediraient.
+    for (const chapitre of CHAPITRES) {
+      const rangs = leconsDuChapitre(chapitre.id).map((l) => l.ordre);
+      const attendu = Array.from({ length: rangs.length }, (_, i) => (rangs[0] ?? 0) + i);
+      expect(rangs, chapitre.id).toEqual(attendu);
+    }
+  });
+
+  it('ordonne les chapitres comme le programme', () => {
+    const premiers = CHAPITRES.map((c) => leconsDuChapitre(c.id)[0]?.ordre ?? 0);
+    expect(premiers).toEqual([...premiers].sort((a, b) => a - b));
+  });
+
+  it('n’annonce que des niveaux reellement couverts', () => {
+    // Afficher un B1 que le programme ne couvre pas serait une promesse en
+    // l'air, exactement ce qu'on reproche aux echelles maison.
+    expect(niveauxDuProgramme()).toEqual(['A1', 'A2']);
+  });
+
+  it('commence au niveau le plus bas', () => {
+    const premiere = [...LECONS].sort((a, b) => a.ordre - b.ordre)[0];
+    expect(premiere?.niveau).toBe('A1');
   });
 });

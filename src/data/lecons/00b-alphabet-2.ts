@@ -12,6 +12,8 @@ import type { Lecon } from './types';
 export const alphabet2: Lecon = {
   id: 'alphabet-2',
   ordre: 2,
+  niveau: 'A1',
+  chapitre: 'ecriture',
   titre: 'L’alphabet (2)',
   titreAr: 'بَقِيَّة الحُرُوف',
   resume:

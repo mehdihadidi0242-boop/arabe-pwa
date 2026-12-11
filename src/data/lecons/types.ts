@@ -32,11 +32,37 @@ export type Section =
   /** Tableau : conjugaisons, declinaisons, listes de connecteurs. */
   | { type: 'tableau'; entetes: string[]; lignes: string[][] };
 
+/**
+ * Niveau du Cadre europeen commun (CECRL).
+ *
+ * Echelle empruntee et non inventee : plusieurs certifications d'arabe
+ * rendent leur resultat directement en niveaux CECRL — le niveau **est** la
+ * note. Dire « A1 » a donc un sens hors de cette application, ce qu'une
+ * echelle maison n'aurait jamais eu.
+ *
+ * Seuls A1 et A2 sont employes pour l'instant : annoncer un B1 que le
+ * programme ne couvre pas serait une promesse en l'air.
+ */
+export type Niveau = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
+
+/** Regroupement d'une ou plusieurs lecons, affiche comme un chapitre. */
+export type Chapitre =
+  | 'ecriture'
+  | 'premiers-mots'
+  | 'phrase'
+  | 'verbe'
+  | 'cas-et-liens'
+  | 'construction';
+
 export interface Lecon {
   /** Identifiant stable, utilise par les cartes et la progression. */
   id: string;
   /** Rang dans le programme. */
   ordre: number;
+  /** Niveau CECRL vise par la lecon. */
+  niveau: Niveau;
+  /** Chapitre auquel elle appartient. */
+  chapitre: Chapitre;
   titre: string;
   /** Titre arabe du point de grammaire, quand il en a un. */
   titreAr?: string;

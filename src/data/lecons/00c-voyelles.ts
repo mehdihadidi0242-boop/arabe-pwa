@@ -18,6 +18,8 @@ import type { Lecon } from './types';
 export const voyelles: Lecon = {
   id: 'voyelles',
   ordre: 3,
+  niveau: 'A1',
+  chapitre: 'ecriture',
   titre: 'Les voyelles',
   titreAr: 'الحَرَكَات',
   resume:

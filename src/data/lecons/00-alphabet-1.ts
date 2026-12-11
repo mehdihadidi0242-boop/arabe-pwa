@@ -20,6 +20,8 @@ import type { Lecon } from './types';
 export const alphabet1: Lecon = {
   id: 'alphabet-1',
   ordre: 1,
+  niveau: 'A1',
+  chapitre: 'ecriture',
   titre: 'L’alphabet (1)',
   titreAr: 'الحُرُوف',
   resume:

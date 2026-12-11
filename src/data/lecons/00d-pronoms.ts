@@ -15,6 +15,8 @@ import type { Lecon } from './types';
 export const pronoms: Lecon = {
   id: 'pronoms',
   ordre: 4,
+  niveau: 'A1',
+  chapitre: 'premiers-mots',
   titre: 'Les pronoms',
   titreAr: 'الضَّمَائِر',
   resume:
